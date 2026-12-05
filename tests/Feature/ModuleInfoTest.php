@@ -49,7 +49,7 @@ test('ProcessWireConsole registers WireClassLoader namespace strictly once in __
 });
 
 test('ProcessWireConsole defines the Inertia + React Console process module metadata and permissions', function (): void {
-	$info = ProcessWireConsole::getModuleInfo();
+	$info = (require dirname(__DIR__, 2) . '/ProcessWireConsole.info.php');
 
 	expect($info['title'])->toBe('Console')
 		->and($info['version'])->toBe(221)
@@ -130,7 +130,7 @@ test('ProcessWireConsole uninstall removes the wire-console-audit log channel, c
 	$module->setWire($pw);
 
 	$composer = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/composer.json'), true);
-	expect($composer['version'] ?? null)->toBe('2.2.1')
+	expect($composer)->not->toHaveKey('version')
 		->and($composer['require']['trk/processwire-inertia'] ?? null)->toBe('^1.0')
 		->and($composer['require']['trk/processwire-react'] ?? null)->toBe('^1.0 || ^2.0');
 
@@ -223,7 +223,7 @@ test('ProcessWireConsole exposes nested UI translations and matching LanguagePor
 	fclose($fp);
 
 	expect($exportHeader)->toBeArray()
-		->and($expectedRows)->toHaveCount(651);
+		->and($expectedRows)->toHaveCount(656);
 
 	$expectedLocales = ['en', 'tr', 'de', 'fr', 'es', 'ru'];
 	foreach ($expectedLocales as $locale) {

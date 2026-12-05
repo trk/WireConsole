@@ -30,11 +30,10 @@ function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-async function getActiveShellLayout(page: Page): Promise<'sidebar' | 'topbar'> {
+async function assertSidebarShell(page: Page): Promise<void> {
 	const shell = page.locator('[data-rw-app-shell]').first();
 	await expect(shell).toBeVisible();
-	const layout = await shell.getAttribute('data-rw-shell-layout');
-	return layout === 'sidebar' ? 'sidebar' : 'topbar';
+	await expect(shell).toHaveAttribute('data-rw-shell-layout', 'sidebar');
 }
 
 function getNavTabButton(page: Page, label: string) {
@@ -48,17 +47,6 @@ async function clickNavTab(page: Page, label: string): Promise<void> {
 	const directBtn = getNavTabButton(page, label);
 	if (await directBtn.isVisible()) {
 		await directBtn.click();
-		return;
-	}
-
-	const moreBtn = page.locator('[data-rw-module-nav-more]').first();
-	if (await moreBtn.isVisible()) {
-		await moreBtn.click();
-		await page
-			.locator('[data-rw-module-nav-menu]')
-			.getByRole('menuitem', { name: new RegExp(`^${escapeRegExp(label)}(?:\\s+\\d+)?$`, 'i') })
-			.first()
-			.click();
 		return;
 	}
 
@@ -209,18 +197,12 @@ test.describe('WireConsole Admin Workspace, Operations & RBAC (ProcessWireConsol
 		await page.goto(getAdminUrl('setup/wire-console/'), { waitUntil: 'networkidle' });
 		await expect(page.locator('#app')).toBeVisible();
 
-		const initialLayout = await getActiveShellLayout(page);
-		if (initialLayout === 'sidebar') {
-			const sidebarHeader = page.locator('[data-rw-sidebar-header]').first();
-			await expect(sidebarHeader).toBeVisible();
-			await expect(sidebarHeader).toContainText('Console');
-			await expect(sidebarHeader.getByRole('heading', { level: 1 })).toContainText('Overview');
-			await expect(page.locator('[data-rw-sidebar]').first()).toContainText('Console');
-		} else {
-			const moduleHeader = page.locator('[data-rw-module-header]').first();
-			await expect(moduleHeader).toBeVisible();
-			await expect(moduleHeader.getByRole('heading', { name: /Console/i }).first()).toBeVisible();
-		}
+		await assertSidebarShell(page);
+		const sidebarHeader = page.locator('[data-rw-sidebar-header]').first();
+		await expect(sidebarHeader).toBeVisible();
+		await expect(sidebarHeader).toContainText('Console');
+		await expect(sidebarHeader.getByRole('heading', { level: 1 })).toContainText('Overview');
+		await expect(page.locator('[data-rw-sidebar]').first()).toContainText('Console');
 
 		// Verify ReactIcons.js vector icon catalog runtime is preloaded on window.ProcessWireIcons and hydrates canonical icons
 		await expect
@@ -614,136 +596,88 @@ test.describe('WireConsole Admin Workspace, Operations & RBAC (ProcessWireConsol
 		}
 	});
 
-	test('6. verifies AppShell header parity, RecordHeader controls, responsive overflow, ?ws=1 embed mode, and full WCAG 2.1 AA across sidebar and topbar layouts', async ({
+	test('6. verifies AppShell header parity, RecordHeader controls, responsive overflow, ?ws=1 embed mode, and full WCAG 2.1 AA in sidebar layout', async ({
 		page,
 	}) => {
 		test.setTimeout(60_000);
 		const tracker = attachRuntimeErrorTracker(page);
-		const origPref = runPhpJson<{ shellLayout: string }>(`
-			$react = \\ProcessWire\\React::instance($wire);
-			$admin = $wire->user;
-			if (!$admin || !$admin->id || $admin->isGuest()) {
-				$admin = $wire->users->get(41);
-			}
-			if (!$admin || !$admin->id) {
-				$admin = $wire->users->get('roles=superuser');
-			}
-			$prefs = $react->workspacePreferences()->load($admin);
-			echo json_encode(['shellLayout' => (string) ($prefs['shellLayout'] ?? '')]);
-		`);
 
-		const setUserShellLayout = (layout: string): void => {
-			runPhpJson(`
-				$react = \\ProcessWire\\React::instance($wire);
-				$admin = $wire->user;
-				if (!$admin || !$admin->id || $admin->isGuest()) {
-					$admin = $wire->users->get(41);
-				}
-				if (!$admin || !$admin->id) {
-					$admin = $wire->users->get('roles=superuser');
-				}
-				$react->workspacePreferences()->setShellLayout(${JSON.stringify(layout)}, $admin);
-				echo json_encode(['ok' => true]);
-			`);
-		};
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(getAdminUrl('setup/wire-console/'), { waitUntil: 'networkidle' });
 
-		try {
-			for (const targetLayout of ['topbar', 'sidebar'] as const) {
-				setUserShellLayout(targetLayout);
-				await page.setViewportSize({ width: 1440, height: 900 });
-				await page.goto(getAdminUrl('setup/wire-console/'), { waitUntil: 'networkidle' });
+		await assertSidebarShell(page);
 
-				const activeLayout = await getActiveShellLayout(page);
-				expect(activeLayout).toBe(targetLayout);
+		const headerLocator = page.locator('[data-rw-sidebar-header]').first();
+		await expect(headerLocator).toBeVisible();
+		await expect(headerLocator.getByRole('button', { name: 'Refresh Status' })).toHaveCount(0);
 
-				const headerLocator =
-					targetLayout === 'sidebar'
-						? page.locator('[data-rw-sidebar-header]').first()
-						: page.locator('[data-rw-module-header]').first();
-				await expect(headerLocator).toBeVisible();
-				await expect(headerLocator.getByRole('button', { name: 'Refresh Status' })).toHaveCount(0);
+		const recordHeader = page.locator('[data-rw-record-header]').first();
+		await expect(recordHeader).toBeVisible();
+		await expect(recordHeader).toContainText('Overview');
+		await expect(recordHeader.getByRole('button', { name: 'Refresh Status' }).first()).toBeVisible();
 
-				const recordHeader = page.locator('[data-rw-record-header]').first();
-				await expect(recordHeader).toBeVisible();
-				await expect(recordHeader).toContainText('Overview');
-				await expect(recordHeader.getByRole('button', { name: 'Refresh Status' }).first()).toBeVisible();
+		const baseHeaderBox = await headerLocator.boundingBox();
+		expect(baseHeaderBox).not.toBeNull();
 
-				const baseHeaderBox = await headerLocator.boundingBox();
-				expect(baseHeaderBox).not.toBeNull();
+		// Verify tab navigation preserves Inertia state and keeps openInWorkspaceHref synced with active section
+		await clickNavTab(page, 'Migrations');
+		await expect(page).toHaveURL(/\/wire-console\/migrations\//);
+		await expect(recordHeader).toContainText('Migrations');
+		await expect(headerLocator.getByRole('button', { name: 'Refresh Status' })).toHaveCount(0);
 
-				// Verify P1-5: tab navigation preserves Inertia state and keeps openInWorkspaceHref synced with active section
-				await clickNavTab(page, 'Migrations');
-				await expect(page).toHaveURL(/\/wire-console\/migrations\//);
-				await expect(recordHeader).toContainText('Migrations');
-				await expect(headerLocator.getByRole('button', { name: 'Refresh Status' })).toHaveCount(0);
-
-				const openInWsLink = page.locator('[data-rw-open-in-workspace]').first();
-				if (await openInWsLink.count()) {
-					await expect(openInWsLink).toHaveAttribute('href', /\/wire-console\/migrations\/.*ws=1/);
-				}
-
-				const migrationsHeaderBox = await headerLocator.boundingBox();
-				expect(migrationsHeaderBox).not.toBeNull();
-				expect(Math.abs((migrationsHeaderBox?.height ?? 0) - (baseHeaderBox?.height ?? 0))).toBeLessThanOrEqual(4);
-
-				await clickNavTab(page, 'Logs & Audit');
-				await expect(page).toHaveURL(/\/wire-console\/logs\//);
-				await expect(recordHeader).toContainText('Logs & Audit');
-				const logsHeaderBox = await headerLocator.boundingBox();
-				expect(logsHeaderBox).not.toBeNull();
-				expect(Math.abs((logsHeaderBox?.height ?? 0) - (baseHeaderBox?.height ?? 0))).toBeLessThanOrEqual(4);
-
-				// Responsive overflow check across 820px, 680px, 390px + mobile drawer in sidebar mode
-				await page.goto(getAdminUrl('setup/wire-console/'), { waitUntil: 'networkidle' });
-				for (const vp of [
-					{ width: 820, height: 900 },
-					{ width: 680, height: 900 },
-					{ width: 390, height: 844 },
-				]) {
-					await page.setViewportSize(vp);
-					await page.evaluate(
-						() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
-					);
-					const appNoOverflow = await page
-						.locator('#app')
-						.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
-					expect(appNoOverflow, `[${targetLayout}] #app horizontal overflow at ${vp.width}x${vp.height}`).toBe(true);
-
-					if (targetLayout === 'topbar') {
-						const navNoOverflow = await page
-							.locator('#app [data-rw-module-nav]')
-							.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
-						expect(navNoOverflow, `[topbar] Module nav horizontal overflow at ${vp.width}x${vp.height}`).toBe(true);
-					} else {
-						await expect(page.locator('[data-rw-mobile-menu-trigger]').first()).toBeVisible();
-					}
-				}
-
-				if (targetLayout === 'sidebar') {
-					await clickNavTab(page, 'Migrations');
-					await expect(page).toHaveURL(/\/wire-console\/migrations\//);
-					await expect(page.locator('[data-rw-record-header]').first()).toContainText('Migrations');
-				}
-
-				const responsiveAxe = await new AxeBuilder({ page })
-					.include('[data-console-panel]')
-					.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-					.analyze();
-				expect(
-					responsiveAxe.violations,
-					`WCAG 2.1 AA violations on WireConsole Responsive Overview (${targetLayout})`
-				).toEqual([]);
-
-				// Restore desktop viewport, open ?ws=1 workspace mode, verify tab navigation preserves ?ws=1
-				await page.setViewportSize({ width: 1440, height: 900 });
-				await page.goto(getAdminUrl('setup/wire-console/?ws=1'), { waitUntil: 'networkidle' });
-				await expect(page.locator('[data-console-panel]').first()).toBeVisible();
-				await clickNavTab(page, 'Migrations');
-				await expect(page).toHaveURL(/\/wire-console\/migrations\/\?ws=1$/);
-			}
-		} finally {
-			setUserShellLayout(origPref.shellLayout);
+		const openInWsLink = page.locator('[data-rw-open-in-workspace]').first();
+		if (await openInWsLink.count()) {
+			await expect(openInWsLink).toHaveAttribute('href', /\/wire-console\/migrations\/.*ws=1/);
 		}
+
+		const migrationsHeaderBox = await headerLocator.boundingBox();
+		expect(migrationsHeaderBox).not.toBeNull();
+		expect(Math.abs((migrationsHeaderBox?.height ?? 0) - (baseHeaderBox?.height ?? 0))).toBeLessThanOrEqual(4);
+
+		await clickNavTab(page, 'Logs & Audit');
+		await expect(page).toHaveURL(/\/wire-console\/logs\//);
+		await expect(recordHeader).toContainText('Logs & Audit');
+		const logsHeaderBox = await headerLocator.boundingBox();
+		expect(logsHeaderBox).not.toBeNull();
+		expect(Math.abs((logsHeaderBox?.height ?? 0) - (baseHeaderBox?.height ?? 0))).toBeLessThanOrEqual(4);
+
+		// Responsive overflow check across 820px, 680px, 390px + mobile drawer in sidebar mode
+		await page.goto(getAdminUrl('setup/wire-console/'), { waitUntil: 'networkidle' });
+		for (const vp of [
+			{ width: 820, height: 900 },
+			{ width: 680, height: 900 },
+			{ width: 390, height: 844 },
+		]) {
+			await page.setViewportSize(vp);
+			await page.evaluate(
+				() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+			);
+			const appNoOverflow = await page
+				.locator('#app')
+				.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+			expect(appNoOverflow, `[sidebar] #app horizontal overflow at ${vp.width}x${vp.height}`).toBe(true);
+			await expect(page.locator('[data-rw-mobile-menu-trigger]').first()).toBeVisible();
+		}
+
+		await clickNavTab(page, 'Migrations');
+		await expect(page).toHaveURL(/\/wire-console\/migrations\//);
+		await expect(page.locator('[data-rw-record-header]').first()).toContainText('Migrations');
+
+		const responsiveAxe = await new AxeBuilder({ page })
+			.include('[data-console-panel]')
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+			.analyze();
+		expect(
+			responsiveAxe.violations,
+			'WCAG 2.1 AA violations on WireConsole Responsive Overview (sidebar)'
+		).toEqual([]);
+
+		// Restore desktop viewport, open ?ws=1 workspace mode, verify tab navigation preserves ?ws=1
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(getAdminUrl('setup/wire-console/?ws=1'), { waitUntil: 'networkidle' });
+		await expect(page.locator('[data-console-panel]').first()).toBeVisible();
+		await clickNavTab(page, 'Migrations');
+		await expect(page).toHaveURL(/\/wire-console\/migrations\/\?ws=1$/);
 
 		tracker.assertNoErrors();
 	});

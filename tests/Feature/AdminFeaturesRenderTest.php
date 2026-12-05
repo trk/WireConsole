@@ -204,7 +204,7 @@ test('ProcessWireConsole deferred workspace hooks are idempotent and detachable 
 		$hitIds = array_column($sectionHits, 'id');
 		expect($hitIds)->toContain('console-tab-migrations');
 
-		$skillHits = $probe->runtime()->searchCommandPalette('pw-wire-console', '/processwire/setup/wire-console/', 5);
+		$skillHits = $probe->runtime()->searchCommandPalette('pw-wire-console', $pw->config->urls->admin . 'setup/wire-console/', 5);
 		$skillIds = array_column($skillHits, 'id');
 		expect($skillIds)->toContain('console-skill-pw-wire-console');
 	} finally {

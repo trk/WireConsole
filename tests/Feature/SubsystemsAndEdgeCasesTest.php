@@ -420,7 +420,7 @@ PHP);
 		expect($unknownRes['ok'])->toBeFalse()
 			->and($unknownRes['message'])->toContain('Unknown workspace action');
 
-		$pw->session->remove('wc_ratelimit_system_cache_clear');
+		$pw->session->removeFor('ProcessWireConsole', 'wc_ratelimit_system_cache_clear');
 		$happyAction = $fresh->executeWorkspaceAction('clearSystemCaches', [
 			'cache_clear_mode' => 'wire',
 			'confirm_system_cache_clear' => 'CACHE',

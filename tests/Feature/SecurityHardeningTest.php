@@ -1278,13 +1278,24 @@ test('ProcessWireConsole executeBoost runs allowlisted read-only MCP tools over 
 		return is_array($decoded) ? $decoded : [];
 	};
 
+	$prevInertia = $_SERVER['HTTP_X_INERTIA'] ?? null;
+
 	try {
 		$pw->config->demo = true;
 		$_SERVER['REQUEST_METHOD'] = 'GET';
-		$pw->session->remove('wc_ratelimit_boost_mcp_test');
+		unset($_SERVER['HTTP_X_INERTIA']);
+		$pw->session->removeFor('ProcessWireConsole', 'wc_ratelimit_boost_mcp_test');
 		$pw->input->get->set('mcp_tool', 'pw_module_list');
 		$pw->input->get->set('mcp_args', '{}');
 
+		// Plain cross-site GET without X-Inertia or CSRF header must NOT execute MCP tool
+		$plainRendered = $module->executeBoost();
+		$plainDecoded = $extractPageProps($plainRendered);
+		$plainProps = $plainDecoded['props'] ?? [];
+		expect($plainProps['boost']['mcpResult'] ?? null)->toBeNull();
+
+		// Same-origin Inertia GET in demo mode succeeds
+		$_SERVER['HTTP_X_INERTIA'] = 'true';
 		$rendered = $module->executeBoost();
 		$decoded = $extractPageProps($rendered);
 		$props = $decoded['props'] ?? [];
@@ -1297,11 +1308,16 @@ test('ProcessWireConsole executeBoost runs allowlisted read-only MCP tools over 
 	} finally {
 		$pw->config->demo = $prevDemo;
 		$pw->input->get->removeAll();
-		$pw->session->remove('wc_ratelimit_boost_mcp_test');
+		$pw->session->removeFor('ProcessWireConsole', 'wc_ratelimit_boost_mcp_test');
 		if ($prevMethod === null) {
 			unset($_SERVER['REQUEST_METHOD']);
 		} else {
 			$_SERVER['REQUEST_METHOD'] = $prevMethod;
+		}
+		if ($prevInertia === null) {
+			unset($_SERVER['HTTP_X_INERTIA']);
+		} else {
+			$_SERVER['HTTP_X_INERTIA'] = $prevInertia;
 		}
 	}
 });
