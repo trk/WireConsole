@@ -1,5 +1,7 @@
 # ProcessWireConsole
 
+> **Documentation:** [docs.totoglu.com/wire-console/](https://docs.totoglu.com/wire-console/)
+
 Full-page Inertia v3 + React 19 + Tailwind CSS v4 administrative workspace (`Setup > Console`, `{admin}/setup/wire-console/`) for operating **`trk/processwire-console`** and **`trk/processwire-boost`** from the ProcessWire backend.
 
 > [!NOTE]
