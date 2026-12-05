@@ -2,16 +2,20 @@ default,en,description,file,hash
 Console,Console,,site/modules/WireConsole/ProcessWireConsole.module.php,bccaa4aa80831b76c11240a16447975f
 "Monitor system health, schema migrations, background queues, scheduled tasks, database backups, tests, AI skills, and activity logs.","Monitor system health, schema migrations, background queues, scheduled tasks, database backups, tests, AI skills, and activity logs.",,site/modules/WireConsole/ProcessWireConsole.module.php,18a89157fad992c2c5df1e72c52ae989
 System,System,,site/modules/WireConsole/ProcessWireConsole.module.php,a45da96d0bf6575970f2d27af22be28a
-Status,Status,,site/modules/WireConsole/ProcessWireConsole.module.php,ec53a8c4f07baed5d8825072c89799be
 Maintenance,Maintenance,,site/modules/WireConsole/ProcessWireConsole.module.php,10d0de28911c5f66463b9c8783f8148a
+Online,Online,,site/modules/WireConsole/ProcessWireConsole.module.php,54f664c70c22054ea0d8d26fc3997ce7
+Status,Status,,site/modules/WireConsole/ProcessWireConsole.module.php,ec53a8c4f07baed5d8825072c89799be
 Scheduled,Scheduled,,site/modules/WireConsole/ProcessWireConsole.module.php,2b7dabba0077abe3732e0418b048a56b
 "System Health & Operations","System Health & Operations",,site/modules/WireConsole/ProcessWireConsole.module.php,ccb7e9c140b48c0466a068911b06871e
 "Application status, scheduled tasks, queues, and maintenance","Application status, scheduled tasks, queues, and maintenance",,site/modules/WireConsole/ProcessWireConsole.module.php,9f4bfb1e0155c5b07086d45e5c6007e1
 "Maintenance Mode Active (503)","Maintenance Mode Active (503)",,site/modules/WireConsole/ProcessWireConsole.module.php,5adbb80a7a487209c57ba685dc02cbfd
+"System Online & Healthy","System Online & Healthy",,site/modules/WireConsole/ProcessWireConsole.module.php,05cd4dffa0e017c2551876c59d1a7c86
+"503 Down","503 Down",,site/modules/WireConsole/ProcessWireConsole.module.php,d7edef9e3e9f3233bcb46ea05d4647a9
+"%d pending migration(s)","%d pending migration(s)",,site/modules/WireConsole/ProcessWireConsole.module.php,9d2ca39b734de1cba76c8f856acd618a
+"Database schema up to date","Database schema up to date",,site/modules/WireConsole/ProcessWireConsole.module.php,c22f9cd4b49e1d179778fbf36ce236ee
 Tasks,Tasks,,site/modules/WireConsole/ProcessWireConsole.module.php,ef615563c8e8ea902c7fcac3cd2c4246
 "Pending Migrations","Pending Migrations",,site/modules/WireConsole/ProcessWireConsole.module.php,8780a08ab67134da10760aa5c9845305
 "Schema Migrations","Schema Migrations",,site/modules/WireConsole/ProcessWireConsole.module.php,d9af8a386396d6158d8c10470ba77ae2
-"%d pending migration(s)","%d pending migration(s)",,site/modules/WireConsole/ProcessWireConsole.module.php,9d2ca39b734de1cba76c8f856acd618a
 "Scheduled Tasks","Scheduled Tasks",,site/modules/WireConsole/ProcessWireConsole.module.php,eeb32f8c09c2b66766fbe83a97da4e9e
 "Automated cron jobs and background schedules","Automated cron jobs and background schedules",,site/modules/WireConsole/ProcessWireConsole.module.php,5fd24bc90ac3b679b3818012a54e6ede
 "Activity & System Logs","Activity & System Logs",,site/modules/WireConsole/ProcessWireConsole.module.php,0bfd4b1fb0767d01fe312b77e905da2b
@@ -19,6 +23,7 @@ Tasks,Tasks,,site/modules/WireConsole/ProcessWireConsole.module.php,ef615563c8e8
 Logs,Logs,,site/modules/WireConsole/ProcessWireConsole.module.php,b2d37ae1cedf42ff874289b721860af2
 "Open Console","Open Console",,site/modules/WireConsole/ProcessWireConsole.module.php,f1ea2ce47c3e71a6a3e3e2a6bb1164aa
 "System Logs","System Logs",,site/modules/WireConsole/ProcessWireConsole.module.php,aeecbbb69417fe48f1eadcd84373a2b3
+"Access denied.","Access denied.",,site/modules/WireConsole/ProcessWireConsole.module.php,652122103181aa2752efaecab300edf0
 "Invalid or missing CSRF token. Please refresh and try again.","Invalid or missing CSRF token. Please refresh and try again.",,site/modules/WireConsole/ProcessWireConsole.module.php,18adb91549b4b3324012ffd074ee2a78
 "Superuser permission is required to execute read-only MCP inspection tools.","Superuser permission is required to execute read-only MCP inspection tools.",,site/modules/WireConsole/ProcessWireConsole.module.php,40530710c03bbb1daa39a3226bef7058
 "Request payload exceeds the maximum allowed size of %d bytes.","Request payload exceeds the maximum allowed size of %d bytes.",,site/modules/WireConsole/ProcessWireConsole.module.php,cabd7bceffefcac1436db2d2d9b132b5
