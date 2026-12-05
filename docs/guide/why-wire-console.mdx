@@ -1,0 +1,30 @@
+---
+title: Why WireConsole?
+description: Compare ProcessWire WireConsole against raw SSH terminal access, manual cron checks, and unguarded operational scripts.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+`trk/processwire-console` brings structured migrations, queues, seeders, scheduled tasks, and backups to the CLI, but granting SSH shell access to every operator or developer just to inspect a failed queue job, clear caches, or verify cron schedules introduces unnecessary operational risk.
+
+## WireConsole vs. Raw SSH Operations
+
+| Capability | Raw SSH / Manual CLI | `WireConsole` (**Setup -> Console**) |
+| --- | --- | --- |
+| Role-based access | All-or-nothing SSH shell access | 9 granular `wire-console*` RBAC permissions (`overview`, `migrations`, `queues`, `seeding`, `scheduling`, `backup`, `testing`, `boost`, `logs`) |
+| Auditability | Scattered shell history | Structured JSON audit trail in `wire-console-audit` with recursive secret/token/password redaction |
+| Destructive action safety | Easy to mistype `migrate:fresh` or `backup:restore` | Confirmation words, optional automatic pre-restore SQL safety backup, cooldown rate limiting, and `$config->demo` guard |
+| Source inspection | Manual `cat` / `less` over SSH | Built-in slide-over `Sheet` source code inspector for migrations, queues, seeders, tasks, and skills |
+| CLI parity | Memorize flags manually | Every control card displays its exact copy-ready `php vendor/bin/wire ...` CLI equivalent |
+
+<Aside type="note" title="Zero Entries Dependency">
+  `WireConsole` sits directly in the `React`-dependent infrastructure layer (`Inertia` + `React` only) with zero dependency on `Entries` or domain modules, so you can install it on any ProcessWire project.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Core Concepts', href: '/wire-console/core-concepts/', description: 'Trace how ProcessWireConsole and ConsoleRuntime guard all 34 workspace actions.' },
+    { title: 'Installation & Requirements', href: '/wire-console/installation/', description: 'Install trk/processwire-wireconsole and verify setup.' },
+  ]}
+/>

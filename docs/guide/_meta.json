@@ -1,0 +1,41 @@
+{
+  "slug": "wire-console",
+  "title": "WireConsole",
+  "version": "2.2.1",
+  "icon": "seti:shell",
+  "qualityGate": "v2",
+  "sidebar": [
+    {
+      "label": "Overview",
+      "items": [
+        { "label": "Introduction", "slug": "wire-console" },
+        { "label": "Why WireConsole?", "slug": "wire-console/why-wire-console" },
+        { "label": "Core Concepts", "slug": "wire-console/core-concepts" }
+      ]
+    },
+    {
+      "label": "Get Started",
+      "items": [
+        { "label": "Installation & Requirements", "slug": "wire-console/installation" },
+        { "label": "5-Minute Quickstart", "slug": "wire-console/quickstart" },
+        { "label": "Permissions & Security", "slug": "wire-console/permissions-and-security" },
+        { "label": "Upgrading & Uninstalling", "slug": "wire-console/uninstalling" }
+      ]
+    },
+    {
+      "label": "Using WireConsole",
+      "items": [
+        { "label": "The Admin Workspace", "slug": "wire-console/admin-workspace" },
+        { "label": "Migrations, Queues & Seeding", "slug": "wire-console/migrations-queues-and-seeding" },
+        { "label": "Scheduling & Database Backups", "slug": "wire-console/scheduling-and-backups" },
+        { "label": "Testing, Boost & System Ops", "slug": "wire-console/testing-boost-and-system-ops" }
+      ]
+    },
+    {
+      "label": "Developers & Operations",
+      "items": [
+        { "label": "PHP API, Hooks & Troubleshooting", "slug": "wire-console/api-hooks-and-troubleshooting" }
+      ]
+    }
+  ]
+}

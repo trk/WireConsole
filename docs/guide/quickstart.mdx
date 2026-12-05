@@ -1,0 +1,53 @@
+---
+title: 5-Minute Quickstart
+description: Inspect operational readiness, process a bounded queue batch, check scheduled tasks, and read ConsoleRuntime telemetry in five minutes.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+This quickstart walks through daily operational workflows in **Setup -> Console** and the **Aegean Voyages** (`aegeanvoyages.example`) telemetry snippets in `site/modules/WireConsole/examples/real-world/`.
+
+## Five-Minute Operational Tour
+
+<Steps>
+1. **Check System Readiness on Overview (`Setup -> Console`):**
+
+   Review live counters for **Schema Migrations**, **Background Queues**, **Database Backups**, and **Boost & AI Skills**, plus the **Runtime Stack Versions** matrix (PHP, ProcessWire Core, MariaDB/MySQL, Inertia, React Workspace).
+
+2. **Flush Caches or Toggle Maintenance Mode:**
+
+   - Use **System & WireCache Flush** to clear Modules, FileCompiler, and WireCache selectively.
+   - Use **Maintenance Mode** to generate a bypass secret token and pause public traffic cleanly during releases.
+
+3. **Process Pending Queues & Inspect Cron Tasks:**
+
+   - Open **Queues** (`./queues/`) to inspect pending `queue_jobs`, run a bounded synchronous batch (`Work Batch`), or retry failed jobs.
+   - Open **Scheduling** (`./scheduling/`) to view all registered cron classes in `site/schedule/` (including `ExpireCharterHoldsTask`, `AccountPruneTask`, etc.) and run due tasks on demand.
+
+4. **Query Telemetry Programmatically via `ConsoleRuntime`:**
+
+   ```php
+   <?php declare(strict_types=1);
+
+   namespace ProcessWire;
+
+   use Totoglu\WireConsole\ConsoleRuntime;
+
+   $runtime = ConsoleRuntime::make($wire);
+   $overview = $runtime->getOverviewTelemetry();
+   $queues = $runtime->getQueuesSummary();
+   $maintenance = $runtime->getMaintenanceStatus();
+   ```
+</Steps>
+
+<Aside type="tip" title="Press r to Refresh">
+  Inside **Setup -> Console**, press `r` at any time to refresh live telemetry via `useKeyboardShortcuts`, or click **Source** on any migration, queue, seeder, or cron task to open the slide-over source inspector.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'The Admin Workspace', href: '/wire-console/admin-workspace/', description: 'Explore all 9 sections and the Logs & Audit viewer.' },
+    { title: 'Migrations, Queues & Seeding', href: '/wire-console/migrations-queues-and-seeding/', description: 'Operate schema migrations, queue workers, and Faker seeders.' },
+  ]}
+/>

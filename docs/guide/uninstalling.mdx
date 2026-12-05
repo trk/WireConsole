@@ -1,0 +1,72 @@
+---
+title: Upgrading & Uninstalling
+description: Upgrade trk/processwire-wireconsole cleanly or uninstall ProcessWireConsole and understand what ___uninstall() removes.
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+`ProcessWireConsole` operates on top of your existing `trk/processwire-console` tables (`wire_migrations`, `queue_jobs`, `failed_jobs`) and never drops your application's migration or queue data when uninstalled.
+
+## Upgrading WireConsole
+
+Always take a database backup (`php vendor/bin/wire db:backup`) before upgrading in production.
+
+<Tabs>
+  <TabItem label="Composer">
+    <Steps>
+    1. Update the package and refresh modules so ProcessWire runs `___upgrade()` automatically:
+
+       ```bash
+       composer update trk/processwire-wireconsole
+       php vendor/bin/wire module:refresh
+       ```
+    </Steps>
+  </TabItem>
+  <TabItem label="Admin">
+    <Steps>
+    1. Open **Setup -> Upgrades** (with `ProcessWireUpgrade`) or navigate to **Modules -> New** and use **Add Module from Directory** (`ProcessWireConsole`), **Add Module from URL**, or **Add Module from Upload** (ZIP archive) to replace the module files.
+    2. Click **Modules -> Refresh** so ProcessWire detects the new version and executes `___upgrade()` automatically.
+    </Steps>
+  </TabItem>
+  <TabItem label="Manual">
+    <Steps>
+    1. Replace `site/modules/WireConsole/` with the new release directory.
+    2. Open **Modules -> Refresh** in the ProcessWire Admin (or run `php vendor/bin/wire module:refresh`) so `___upgrade()` executes cleanly.
+    </Steps>
+  </TabItem>
+</Tabs>
+## Uninstalling WireConsole
+
+<Steps>
+1. **Uninstall `ProcessWireConsole`** from **Modules -> Site -> ProcessWireConsole -> Uninstall** or via CLI:
+
+   ```bash
+   php vendor/bin/wire module:uninstall ProcessWireConsole
+   ```
+
+2. **Remove the Composer package (optional):**
+
+   ```bash
+   composer remove trk/processwire-wireconsole
+   ```
+</Steps>
+
+## What `ProcessWireConsole::___uninstall()` Cleans Up Automatically
+
+- Detaches `React` workspace (`'console'`), widget (`'console-overview'`), and Command Palette (`'wire-console'`) registrations.
+- Deletes the `wire-console-audit` log channel.
+- Clears `wire-console*` entries from `WireCache`.
+- Removes all 9 `wire-console*` RBAC permissions.
+- Leaves your `site/migrations/`, `site/queue/`, `site/seeders/`, `site/schedule/`, `site/assets/backups/database/`, and `trk/processwire-console` CLI binary completely untouched.
+
+<Aside type="note" title="CLI Still Works Independently">
+  Uninstalling `ProcessWireConsole` removes only the admin UI at **Setup -> Console**; `vendor/bin/wire` commands continue working normally.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Introduction', href: '/wire-console/', description: 'Return to the WireConsole overview.' },
+    { title: 'PHP API, Hooks & Troubleshooting', href: '/wire-console/api-hooks-and-troubleshooting/', description: 'Review ConsoleRuntime methods and common troubleshooting steps.' },
+  ]}
+/>

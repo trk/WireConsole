@@ -1,0 +1,58 @@
+---
+title: Migrations, Queues & Seeding
+description: Manage wire_migrations schema batches, queue_jobs and failed_jobs background workers, and Faker-backed database seeders inside Setup -> Console.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import NextSteps from '../../../components/NextSteps.astro';
+
+WireConsole gives developers and release engineers direct, audited control over schema migrations, background queue processing, and database seeding.
+
+## 1. Schema Migrations (`./migrations/`)
+
+<Screenshot
+  lightSrc="/images/wire-console/console-migrations-light.png"
+  darkSrc="/images/wire-console/console-migrations-dark.png"
+  alt="Setup Console Migrations screen showing wire_migrations table status, Run and Rollback controls, Reset/Refresh/Fresh with SQL safety backup toggle, and Scaffold Migration form"
+  caption="Migrations tracks applied and pending batches in wire_migrations, scaffolds new stubs, and enforces optional pre-reset SQL safety backups."
+/>
+
+- **Run & Rollback:** Execute all pending migrations (`steps = 0`) or a bounded number of steps, or roll back recent batches.
+- **Reset, Refresh & Fresh:** Run full cycle operations (`reset`, `refresh`, `fresh`) with **Create SQL safety backup before running** enabled by default and confirmation-word protection.
+- **Scaffold Migration:** Create timestamped migration files directly in `site/migrations/` with validated PHP identifiers (`isValidIdentifier()`).
+
+## 2. Background Queues (`./queues/`)
+
+<Screenshot
+  lightSrc="/images/wire-console/console-queues-light.png"
+  darkSrc="/images/wire-console/console-queues-dark.png"
+  alt="Setup Console Queues screen showing queue_jobs and failed_jobs readiness, 828 pending jobs, 15 discovered handlers, Process Queue Batch, Dispatch Queue Job, and Pending Queue Jobs table"
+  caption="Queues monitors pending and failed jobs, runs bounded synchronous worker batches, dispatches validated JSON payloads, and inspects handler source files."
+/>
+
+- **Process Queue Batch:** Run a bounded synchronous worker batch (`1-50` max jobs, configurable max tries) via `workQueueBatch()` without timing out HTTP workers.
+- **Dispatch Queue Job:** Select any discovered handler from `site/queue/`, supply a validated JSON payload (capped at `64 KB`, depth `16`, `512` elements), and enqueue with an optional delay.
+- **Failed Jobs & Cleanup:** Retry individual or all `failed_jobs`, delete single failed records, or purge pending rows by queue name.
+
+## 3. Database Seeding (`./seeding/`)
+
+<Screenshot
+  lightSrc="/images/wire-console/console-seeding-light.png"
+  darkSrc="/images/wire-console/console-seeding-dark.png"
+  alt="Setup Console Seeding screen showing 6 discovered seeders, FakerPHP Generator Installed status, Execute Database Seeders, Scaffold Seeder Class, and Discovered Seeders table"
+  caption="Seeding detects FakerPHP availability, lists all discovered site/seeders/ classes, and lets you inspect source or execute seeders on demand."
+/>
+
+Run all discovered seeders (`DatabaseSeeder`) or trigger a specific seeder class from `site/seeders/`, inspect its source in the slide-over `Sheet`, or scaffold a new seeder class directly.
+
+<Aside type="caution" title="Use Bounded Queue Batches in Web Requests">
+  For heavy continuous queue workloads, run `php vendor/bin/wire queue:work` under a process supervisor. Use the **Work Batch** button in **Setup -> Console** for quick manual drain checks or debugging.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Scheduling & Database Backups', href: '/wire-console/scheduling-and-backups/', description: 'Inspect cron schedules and manage SQL backups with safety restores.' },
+    { title: 'Testing, Boost & System Ops', href: '/wire-console/testing-boost-and-system-ops/', description: 'Run Pest/Playwright tests and inspect Boost and read-only MCP tools.' },
+  ]}
+/>

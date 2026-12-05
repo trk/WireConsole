@@ -1,0 +1,55 @@
+---
+title: WireConsole for ProcessWire
+description: Administrative control plane at Setup -> Console for managing schema migrations, database queues, Faker seeders, cron tasks, SQL backups, Pest/Playwright tests, Boost & MCP diagnostics, and audit logs.
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import NextSteps from '../../../components/NextSteps.astro';
+
+**WireConsole** (`ProcessWireConsole` / `trk/processwire-wireconsole`) mounts a full React + Inertia operational control plane at **Setup -> Console** (`{admin}/setup/wire-console/`). Operate migrations, background queues, database seeders, scheduled tasks, SQL backups, automated test suites, Boost/MCP diagnostics, maintenance mode, and audit logs safely inside the ProcessWire admin with 9 granular RBAC permissions.
+
+<Screenshot
+  lightSrc="/images/wire-console/console-overview-light.png"
+  darkSrc="/images/wire-console/console-overview-dark.png"
+  alt="Setup Console Overview workspace displaying migration, queue, backup, and Boost KPI cards, Maintenance Mode controls, System and WireCache Flush, and runtime stack versions"
+  caption="Setup -> Console brings live subsystem telemetry, Maintenance Mode, cache flushes, and copy-ready CLI equivalents into one React workspace."
+/>
+
+## What You Can Operate With WireConsole
+
+<CardGrid>
+  <Card title="Migrations, Queues & Seeders" icon="database">
+    Track `wire_migrations`, run or roll back batches, process `queue_jobs` / retry `failed_jobs`, scaffold classes, and trigger `site/seeders/` with Faker support.
+  </Card>
+  <Card title="Scheduling & SQL Backups" icon="clock">
+    Inspect `site/schedule/` cron tasks, trigger due jobs manually, create/purge/download/restore `.sql` snapshots under `site/assets/backups/database/` with pre-restore safety backups.
+  </Card>
+  <Card title="Testing, Boost & Read-Only MCP" icon="seti:shell">
+    Run Pest and Playwright E2E suites with sanitized arguments, sync `.agents/` Boost guidelines and skills, and execute allowlisted read-only MCP tools in-process.
+  </Card>
+  <Card title="9 RBAC Permissions & Audit Trail" icon="padlock">
+    Every section and all 34 guarded workspace actions enforce per-section permissions, confirmation words, cooldown rate limits, and secret-redacted `wire-console-audit` logging.
+  </Card>
+</CardGrid>
+
+## Requirements at a Glance
+
+| Requirement | Minimum Version | Notes |
+| --- | --- | --- |
+| PHP | `8.4+` | Uses strict types and `Totoglu\WireConsole\ConsoleRuntime`. |
+| ProcessWire | `3.0.271+` | Mounted at **Setup -> Console** (`ProcessWireConsole`, `autoload => false`). |
+| Required Modules | `Inertia`, `React` | Zero dependency on `Entries` or higher domain modules. |
+| Companion Packages | `trk/processwire-console`, `trk/processwire-boost` (optional) | Surface full CLI binary, migrations, queues, scheduling, and Boost/MCP panels. |
+
+<Aside type="tip" title="Real-World Example Pack Included">
+  The operational telemetry and audit-log inspection snippets in this guide follow the **Aegean Voyages** (`aegeanvoyages.example`) deployment checks in `site/modules/WireConsole/examples/real-world/`.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Why WireConsole?', href: '/wire-console/why-wire-console/', description: 'Compare WireConsole against raw SSH access and ad-hoc admin scripts.' },
+    { title: 'Core Concepts', href: '/wire-console/core-concepts/', description: 'Understand ConsoleRuntime, 9 RBAC sections, 34 guarded actions, and audit logging.' },
+    { title: '5-Minute Quickstart', href: '/wire-console/quickstart/', description: 'Verify package readiness, inspect queues and cron tasks, and toggle maintenance mode.' },
+  ]}
+/>

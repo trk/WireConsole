@@ -1,0 +1,53 @@
+---
+title: The Admin Workspace
+description: Tour all 9 sections of Setup -> Console, keyboard shortcuts, the slide-over source code inspector, Command Palette search, and the Logs & Audit panel.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import NextSteps from '../../../components/NextSteps.astro';
+
+**Setup -> Console** (`{admin}/setup/wire-console/`) organizes every operational workflow into nine RBAC-filtered tabs inside `React` `AppShell`.
+
+<Screenshot
+  lightSrc="/images/wire-console/console-overview-light.png"
+  darkSrc="/images/wire-console/console-overview-dark.png"
+  alt="Setup Console Overview workspace displaying live KPI cards, Maintenance Mode, System and WireCache Flush, Composer package status, and Runtime Stack Versions"
+  caption="Overview surfaces real-time telemetry, Maintenance Mode controls, cache flushing, and installed package versions."
+/>
+
+## All 9 Workspace Sections
+
+| Section | URL Segment | Required Permission | Primary Capabilities |
+| --- | --- | --- | --- |
+| **Overview** | `./` | `wire-console` | Live KPI counters, Maintenance Mode (`wire down`/`up`), WireCache & FileCompiler flush, package readiness, runtime version matrix |
+| **Migrations** | `./migrations/` | `wire-console-migrations` | Run/rollback batches, reset/refresh/fresh with safety backup, scaffold migrations, inspect `site/migrations/` |
+| **Queues** | `./queues/` | `wire-console-queues` | Monitor `queue_jobs` & `failed_jobs`, run bounded batches, dispatch JSON jobs, retry/clear failed, scaffold queue handlers |
+| **Seeding** | `./seeding/` | `wire-console-seeding` | Detect Faker availability, run individual or all `site/seeders/`, scaffold new seeders |
+| **Scheduling** | `./scheduling/` | `wire-console-scheduling` | View cron expressions, next run times, due count, run due or individual `site/schedule/` tasks, scaffold tasks |
+| **Backups** | `./backup/` | `wire-console-backup` | Create `.sql` snapshots, purge aged backups, configure pre-restore safety backups, superuser download & restore |
+| **Testing** | `./testing/` | `wire-console-testing` | Discover Pest & Playwright E2E specs, run suites with sanitized arguments, initialize Playwright E2E |
+| **Boost & AI** | `./boost/` | `wire-console-boost` | Sync `.agents/` guidelines & skills, configure enabled modules/agents, run allowlisted read-only MCP tools, scaffold modules |
+| **Logs & Audit** | `./logs/` | `wire-console-logs` | Filter ProcessWire log channels and structured `wire-console-audit` entries, clear individual or all channels |
+
+## Logs & Audit Viewer (`./logs/`)
+
+<Screenshot
+  lightSrc="/images/wire-console/console-logs-light.png"
+  darkSrc="/images/wire-console/console-logs-dark.png"
+  alt="Setup Console Logs and Audit panel displaying channel selector, substring filter, row limit, Clear Channel actions, and recent session log entries"
+  caption="Logs & Audit lets authorized operators search any ProcessWire log channel and inspect structured wire-console-audit records."
+/>
+
+Filter any ProcessWire log channel (including `wire-console-audit`, `session`, `errors`, `exceptions`) by substring and row limit, or clear individual/all channels behind confirmation dialogs.
+
+<Aside type="tip" title="Slide-Over Source Inspector & Keyboard Shortcut">
+  Click **Source** on any discovered migration, queue handler, seeder, or cron task to open a read-only slide-over `Sheet` inspector without leaving the browser. Press `r` to refresh the active section at any time.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Migrations, Queues & Seeding', href: '/wire-console/migrations-queues-and-seeding/', description: 'Operate schema migrations, background queue workers, and Faker seeders.' },
+    { title: 'Scheduling & Database Backups', href: '/wire-console/scheduling-and-backups/', description: 'Manage cron schedules and safe SQL database snapshots.' },
+  ]}
+/>

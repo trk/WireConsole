@@ -1,0 +1,47 @@
+---
+title: Scheduling & Database Backups
+description: Inspect and trigger site/schedule/ cron tasks and create, purge, download, and safely restore SQL database backups in Setup -> Console.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import NextSteps from '../../../components/NextSteps.astro';
+
+WireConsole makes recurring cron schedules and SQL database snapshots visible and safe to operate from the admin workspace.
+
+## 1. Scheduled Cron Tasks (`./scheduling/`)
+
+<Screenshot
+  lightSrc="/images/wire-console/console-scheduling-light.png"
+  darkSrc="/images/wire-console/console-scheduling-dark.png"
+  alt="Setup Console Scheduling screen showing 16 registered cron tasks, due right now count, Run Scheduled Tasks, Scaffold Scheduled Task, and Registered Cron Tasks table"
+  caption="Scheduling lists every task in site/schedule/ with its cron expression, next run time, due status, source preview, and manual trigger."
+/>
+
+- View every registered `Task` class in `site/schedule/` (including module tasks like `AccountPruneTask`, `ExpireCharterHoldsTask`, `ContactsRetentionTask`, and `PruneAiUsageLogsTask`) with exact cron expressions and next-run timestamps.
+- Run **All Currently Due Tasks (`schedule:run`)** or execute a single named task immediately via `ConsoleRuntime::runScheduledTasks()`.
+- Scaffold new scheduled task classes directly into `site/schedule/`.
+
+## 2. SQL Database Backups (`./backup/`)
+
+<Screenshot
+  lightSrc="/images/wire-console/console-backup-light.png"
+  darkSrc="/images/wire-console/console-backup-dark.png"
+  alt="Setup Console Backups screen displaying SQL snapshot count, writable storage directory, Create Database Snapshot form, Retention and Restore Policy toggle, and SQL Backup Files list"
+  caption="Backups creates WireDatabaseBackup SQL snapshots, enforces retention purges, and creates automatic pre-restore safety backups."
+/>
+
+- **Create Database Snapshot:** Generates a timestamped `.sql` dump in `site/assets/backups/database/` via ProcessWire's native `WireDatabaseBackup` with an optional description.
+- **Retention & Restore Policy:** Purge snapshots older than N days (`purgeBackups()`) and keep **Automatically create a safety backup before restoring any SQL file** enabled when running `restoreBackup()`.
+- **Superuser-Only Downloads & Restores:** Downloading (`./download-backup/`) and restoring `.sql` dumps strictly require an authenticated `superuser` with `$config->demo` disabled.
+
+<Aside type="caution" title="Keep Pre-Restore Safety Backups Enabled">
+  Always leave automatic pre-restore safety backups turned on when restoring a snapshot in production or staging so you can immediately roll back if the restored dump is older than expected.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Testing, Boost & System Ops', href: '/wire-console/testing-boost-and-system-ops/', description: 'Run automated Pest/Playwright tests and manage Boost & AI skills.' },
+    { title: 'PHP API, Hooks & Troubleshooting', href: '/wire-console/api-hooks-and-troubleshooting/', description: 'Inspect ConsoleRuntime subsystem methods and troubleshooting tips.' },
+  ]}
+/>

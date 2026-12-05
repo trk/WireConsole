@@ -46,7 +46,6 @@ $runtime = $console->runtime();
 
 | Method | Signature | Description |
 |---|---|---|
-| `getModuleInfo` | `public static function getModuleInfo(): array` | Module metadata (`autoload => false`, `reactCapabilities => ['workspace', 'icons', 'commandSearch']`), permissions, and `requires` declaration. |
 | `init` | `public function init(): void` | Registers admin vector icons via `IconManager::registerAdminIcons(...)` and defers workspace (`'console'`), widget (`'console-overview'`), and command search (`'wire-console'`) registration via `React::deferModuleRegistration(...)` and `React::deferCommandSearchRegistration(...)` when pulled by `React` or opened in Admin. |
 | `getModuleScriptAssets` | `public function getModuleScriptAssets(): array` | Returns `list<string>` containing `React`'s `ReactIcons.js` asset URL and the versioned `dist/ProcessWireConsole.js` bundle URL. |
 | `getModuleStyleAssets` | `public function getModuleStyleAssets(): array` | Returns `list<string>` containing the versioned `dist/WireConsole.css` delta stylesheet URL when compiled. |
