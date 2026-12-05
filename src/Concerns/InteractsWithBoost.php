@@ -145,7 +145,7 @@ trait InteractsWithBoost
 			}
 
 			if (strlen($formatted) > 24000) {
-				$formatted = substr($formatted, 0, 24000) . "\n// ... (output truncated for browser preview)";
+				$formatted = mb_strcut($formatted, 0, 24000, 'UTF-8') . "\n// ... (output truncated for browser preview)";
 			}
 
 			return [
@@ -690,7 +690,7 @@ trait InteractsWithBoost
 				throw new \RuntimeException('Skills directory is a symbolic link.');
 			}
 			if (!is_dir($skillsPath)) {
-				@mkdir($skillsPath, 0755, true);
+				$this->wire()->files->mkdir($skillsPath, true);
 			}
 
 			$candidates = [];
@@ -756,7 +756,7 @@ trait InteractsWithBoost
 						if (is_dir($targetPath)) {
 							SkillWriter::deleteTree($targetPath);
 						}
-						if (@rename($stagingPath, $targetPath)) {
+						if ($this->wire()->files->rename($stagingPath, $targetPath)) {
 							$installed[] = $skillName;
 						} else {
 							SkillWriter::deleteTree($stagingPath);

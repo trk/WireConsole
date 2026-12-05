@@ -223,7 +223,7 @@ trait InteractsWithSystemAndLogs
 
 		clearstatcache(true, $file);
 		if (!is_link($file) && is_file($file)) {
-			@chmod($file, 0600);
+			$this->wire()->files->chmod($file, false, '0600');
 		}
 
 		if ($secret !== null && trim($secret) !== '') {
@@ -459,7 +459,7 @@ trait InteractsWithSystemAndLogs
 
 				if ($cleanSearch !== '') {
 					$haystack = $text . ' ' . $user . ' ' . $url . ' ' . $date;
-					if (mb_stripos($haystack, $cleanSearch) === false) {
+					if (mb_stripos($haystack, $cleanSearch, 0, 'UTF-8') === false) {
 						continue;
 					}
 				}

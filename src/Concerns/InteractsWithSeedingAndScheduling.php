@@ -151,7 +151,7 @@ trait InteractsWithSeedingAndScheduling
 				}
 				$line = sprintf('+ %s (%d ms)', implode(', ', $seededList), $elapsedMs);
 				if ($res['stdout'] !== '') {
-					$line .= "\n  " . str_replace("\n", "\n  ", mb_substr($res['stdout'], 0, 2000));
+					$line .= "\n  " . str_replace("\n", "\n  ", mb_substr($res['stdout'], 0, 2000, 'UTF-8'));
 				}
 				$detailLines[] = $line;
 			}

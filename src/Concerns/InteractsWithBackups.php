@@ -24,11 +24,7 @@ trait InteractsWithBackups
 		$backupDir = rtrim(str_replace('\\', '/', $assetsPath), '/') . '/backups/database/';
 
 		if (!is_dir($backupDir)) {
-			try {
-				$this->wire()->files->mkdir($backupDir, true);
-			} catch (\Throwable) {
-				@mkdir($backupDir, 0755, true);
-			}
+			$this->wire()->files->mkdir($backupDir, true);
 		}
 
 		return $backupDir;

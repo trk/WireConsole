@@ -421,7 +421,7 @@ trait InteractsWithScaffolding
 		$totalLines = count($lines);
 		if ($totalLines > 250 || $sizeBytes > 65536) {
 			$lines = array_slice($lines, 0, 250);
-			$lines[] = sprintf('// ... (preview capped at %d lines / 64 KB; total file size: %s)', count($lines), $this->formatBytes($sizeBytes));
+			$lines[] = sprintf('// ... (preview capped at %d lines / 64 KB; total file size: %s)', 250, $this->formatBytes($sizeBytes));
 		}
 
 		$relativePath = ltrim(substr($normalizedTarget, strlen($normalizedRoot)), '/');

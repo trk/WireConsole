@@ -173,7 +173,7 @@ trait InteractsWithQueues
 	 */
 	protected function parseQueueJobPayload(string $payloadRaw): array
 	{
-		$boundedRaw = strlen($payloadRaw) > 16384 ? substr($payloadRaw, 0, 16384) : $payloadRaw;
+		$boundedRaw = strlen($payloadRaw) > 16384 ? mb_strcut($payloadRaw, 0, 16384, 'UTF-8') : $payloadRaw;
 		$payload = $boundedRaw !== '' ? json_decode($boundedRaw, true, self::MAX_JSON_DEPTH) : null;
 		$jobClass = $this->_('Unknown Job');
 		$payloadFormatted = $boundedRaw;
@@ -270,11 +270,11 @@ trait InteractsWithQueues
 					$exception = trim((string) ($row['exception'] ?? ''));
 					$firstLine = strtok($exception, "\r\n");
 					$preview = is_string($firstLine) ? $firstLine : $exception;
-					if (mb_strlen($preview) > 160) {
-						$preview = mb_substr($preview, 0, 157) . '...';
+					if (mb_strlen($preview, 'UTF-8') > 160) {
+						$preview = mb_substr($preview, 0, 157, 'UTF-8') . '...';
 					}
-					$exceptionFull = mb_strlen($exception) > 4000
-						? mb_substr($exception, 0, 4000) . "\n..."
+					$exceptionFull = mb_strlen($exception, 'UTF-8') > 4000
+						? mb_substr($exception, 0, 4000, 'UTF-8') . "\n..."
 						: $exception;
 
 					$failedJobs[] = [

@@ -93,8 +93,8 @@ class ConsoleRuntime extends Wire
 	public static function make(mixed $wire = null): self
 	{
 		$runtime = new self();
-		if ($wire !== null) {
-			$runtime->setWire($wire);
+		if ($wire instanceof ProcessWire) {
+			$wire->wire($runtime);
 		}
 
 		return $runtime;
@@ -351,7 +351,7 @@ class ConsoleRuntime extends Wire
 		}
 
 		$user = $this->wire()->user;
-		if (!$user || !$user->id) {
+		if (!$user->id) {
 			return false;
 		}
 		if ($user->isSuperuser()) {
@@ -369,9 +369,7 @@ class ConsoleRuntime extends Wire
 	 */
 	public function isSuperuser(): bool
 	{
-		$user = $this->wire()->user;
-
-		return $user !== null && $user->isSuperuser();
+		return $this->wire()->user->isSuperuser();
 	}
 
 	/**
@@ -442,12 +440,7 @@ class ConsoleRuntime extends Wire
 		if (!$this->isConsolePackageAvailable()) {
 			return null;
 		}
-		$pw = $this->wire();
-		if (!$pw) {
-			return null;
-		}
-
-		return $this->discovererInstance = new FeatureDiscoverer($pw);
+		return $this->discovererInstance = new FeatureDiscoverer($this->wire());
 	}
 
 	/**
@@ -571,10 +564,7 @@ class ConsoleRuntime extends Wire
 			];
 		}
 
-		$pw = $this->wire();
-		if ($pw instanceof ProcessWire) {
-			ProcessWire::setCurrentInstance($pw);
-		}
+		ProcessWire::setCurrentInstance($this->wire());
 
 		$parameters['--json'] = true;
 
@@ -1058,7 +1048,7 @@ class ConsoleRuntime extends Wire
 
 		$session = $this->wire()->session;
 		$storageKey = 'wc_ratelimit_' . preg_replace('/[^a-z0-9_]/i', '_', $actionKey);
-		$lastRun = (int) ($session->get($storageKey) ?? 0);
+		$lastRun = (int) ($session->getFor('ProcessWireConsole', $storageKey) ?? 0);
 		$now = time();
 
 		if ($lastRun > 0 && ($now - $lastRun) < $cooldownSeconds) {
@@ -1068,7 +1058,7 @@ class ConsoleRuntime extends Wire
 			];
 		}
 
-		$session->set($storageKey, $now);
+		$session->setFor('ProcessWireConsole', $storageKey, $now);
 
 		return ['allowed' => true, 'retryAfter' => 0];
 	}
@@ -1147,7 +1137,7 @@ class ConsoleRuntime extends Wire
 				$redacted[$key] = $this->redactContext($value);
 			} elseif (is_scalar($value) || $value === null) {
 				$str = (string) $value;
-				$redacted[$key] = mb_strlen($str) > 300 ? mb_substr($str, 0, 297) . '...' : $value;
+				$redacted[$key] = mb_strlen($str, 'UTF-8') > 300 ? mb_substr($str, 0, 297, 'UTF-8') . '...' : $value;
 			}
 		}
 
