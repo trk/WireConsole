@@ -57,48 +57,6 @@ class ProcessWireConsole extends ProcessReact
 		$this->wire()->classLoader->addNamespace('Totoglu\\WireConsole', __DIR__ . '/src/');
 	}
 
-	/**
-	 * @return array<string, mixed>
-	 */
-	public static function getModuleInfo(): array
-	{
-		return [
-			'title' => 'Console',
-			'version' => 221,
-			'summary' => 'Administrative workspace for system health, schema migrations, queues, seeders, scheduled tasks, database backups, testing, AI skills, and activity logs.',
-			'author' => 'Iskender TOTOGLU',
-			'href' => 'https://github.com/trk/WireConsole',
-			'icon' => 'terminal',
-			'singular' => true,
-			'autoload' => false,
-			'reactCapabilities' => ['workspace', 'icons', 'commandSearch'],
-			'useNavJSON' => true,
-			'page' => [
-				'name' => 'wire-console',
-				'parent' => 'setup',
-				'title' => 'Console',
-			],
-			'permission' => self::PERMISSION_VIEW,
-			'permissions' => [
-				self::PERMISSION_VIEW => 'Access Console workspace (Setup > Console)',
-				self::PERMISSION_MIGRATIONS => 'Console: View schema migrations',
-				self::PERMISSION_QUEUES => 'Console: View background queues and failed jobs',
-				self::PERMISSION_SEEDING => 'Console: View database seeders',
-				self::PERMISSION_SCHEDULING => 'Console: View scheduled cron tasks',
-				self::PERMISSION_BACKUP => 'Console: View SQL database backups',
-				self::PERMISSION_TESTING => 'Console: View Pest PHP and Playwright E2E test runners',
-				self::PERMISSION_BOOST => 'Console: View ProcessWire Boost AI guidelines, skills, and MCP status',
-				self::PERMISSION_LOGS => 'Console: View Console audit trail and ProcessWire logs',
-			],
-			'requires' => [
-				'PHP>=8.4',
-				'ProcessWire>=3.0.271',
-				'Inertia',
-				'React',
-			],
-		];
-	}
-
 	public function init(): void
 	{
 		parent::init();
@@ -1419,7 +1377,8 @@ class ProcessWireConsole extends ProcessReact
 
 		$permissions = $this->wire()->permissions;
 		$sanitizer = $this->wire()->sanitizer;
-		$info = self::getModuleInfo();
+		/** @var array<string, mixed> $info */
+		$info = require __DIR__ . '/ProcessWireConsole.info.php';
 		$declared = is_array($info['permissions'] ?? null) ? $info['permissions'] : [];
 		foreach ($declared as $permName => $permTitle) {
 			$rawName = trim((string) $permName);
@@ -1470,7 +1429,8 @@ class ProcessWireConsole extends ProcessReact
 
 		$permissions = $this->wire()->permissions;
 		$sanitizer = $this->wire()->sanitizer;
-		$info = self::getModuleInfo();
+		/** @var array<string, mixed> $info */
+		$info = require __DIR__ . '/ProcessWireConsole.info.php';
 		$declared = is_array($info['permissions'] ?? null) ? $info['permissions'] : [];
 		foreach (array_keys($declared) as $permName) {
 			$rawName = trim((string) $permName);

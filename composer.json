@@ -1,6 +1,5 @@
 {
 	"name": "trk/processwire-wireconsole",
-	"version": "2.2.1",
 	"description": "Inertia + React ProcessWire Console & Boost administrative workspace (Setup > Console).",
 	"type": "pw-module",
 	"license": "MIT",
