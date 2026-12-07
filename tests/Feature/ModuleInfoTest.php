@@ -223,7 +223,7 @@ test('ProcessWireConsole exposes nested UI translations and matching LanguagePor
 	fclose($fp);
 
 	expect($exportHeader)->toBeArray()
-		->and($expectedRows)->toHaveCount(656);
+		->and($expectedRows)->toHaveCount(660);
 
 	$expectedLocales = ['en', 'tr', 'de', 'fr', 'es', 'ru'];
 	foreach ($expectedLocales as $locale) {
