@@ -1,4 +1,4 @@
-import type { WorkspaceSharedContext } from '@pw/react/layout';
+import type { AppShellNavSection, WorkspaceSharedContext } from '@pw/react/layout';
 
 export type ConfirmDialogVariant = 'primary' | 'warning' | 'danger';
 
@@ -368,6 +368,7 @@ export interface WorkspaceProps {
 	workspace?: WorkspaceSharedContext;
 	activeTab: string;
 	tabs: Record<string, TabDefinition>;
+	navSections?: AppShellNavSection[];
 	isSuperuser: boolean;
 	isDemoMode?: boolean;
 	actionUrl: string;

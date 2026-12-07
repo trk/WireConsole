@@ -1,5 +1,5 @@
 import { router, useEffect, useState } from '@pw/react/core';
-import { AppShell, type AppShellRecordHeaderProps } from '@pw/react/layout';
+import { AppShell, type AppShellNavItem, type AppShellNavSection, type AppShellRecordHeaderProps } from '@pw/react/layout';
 import { Button, CodePreview, ConfirmDialog, Sheet } from '@pw/react/ui';
 import { useKeyboardShortcuts, useTranslations } from '@pw/react/hooks';
 import type { ConfirmDialogConfig, TabDefinition, WorkspaceProps } from '../types';
@@ -202,7 +202,8 @@ export function Workspace(props: WorkspaceProps) {
 		);
 	};
 
-	const navItems = Object.entries(tabsRecord).map(([key, meta]) => {
+	const buildNavItem = (key: string, fallbackMeta?: { label?: string; icon?: string }): AppShellNavItem => {
+		const meta = tabsRecord[key];
 		let badge: string | number | null = null;
 		let badgeVariant: 'default' | 'primary' | 'secondary' | 'muted' | 'outline' | 'success' | 'warning' | 'danger' =
 			'muted';
@@ -219,16 +220,52 @@ export function Workspace(props: WorkspaceProps) {
 		}
 
 		return {
+			id: key,
 			key,
-			label: meta.label,
-			icon: meta.icon,
+			label: meta?.label || fallbackMeta?.label || key,
+			icon: meta?.icon || fallbackMeta?.icon || 'circle-dot',
 			badge,
 			badgeVariant,
 			active: currentTab === key,
-			dividerBefore: key === 'migrations' || key === 'testing',
 			onClick: () => handleNavigateTab(key),
 		};
-	});
+	};
+
+	const navSections: AppShellNavSection[] =
+		Array.isArray(props.navSections) && props.navSections.length > 0
+			? props.navSections
+					.map((section) => ({
+						id: section.id,
+						label: section.label,
+						items: (section.items || []).map((item) => {
+							const itemKey = String(item.key ?? item.id ?? '');
+							return buildNavItem(itemKey, { label: item.label, icon: item.icon });
+						}),
+					}))
+					.filter((section) => section.items.length > 0)
+			: [
+					{
+						id: 'system',
+						label: t('nav.system', 'System'),
+						items: ['overview', 'logs']
+							.filter((key) => Boolean(tabsRecord[key]))
+							.map((key) => buildNavItem(key)),
+					},
+					{
+						id: 'database',
+						label: t('nav.database', 'Database'),
+						items: ['migrations', 'seeding', 'backup']
+							.filter((key) => Boolean(tabsRecord[key]))
+							.map((key) => buildNavItem(key)),
+					},
+					{
+						id: 'automation',
+						label: t('nav.automation', 'Automation & Quality'),
+						items: ['queues', 'scheduling', 'testing', 'boost']
+							.filter((key) => Boolean(tabsRecord[key]))
+							.map((key) => buildNavItem(key)),
+					},
+				].filter((section) => section.items.length > 0);
 
 	const mappedFeedback =
 		!dismissedFeedback && props.feedback
@@ -332,7 +369,7 @@ export function Workspace(props: WorkspaceProps) {
 					variant: 'outline',
 				},
 			]}
-			navItems={navItems}
+			sections={navSections}
 			activeNav={currentTab}
 			feedback={mappedFeedback}
 			onDismissFeedback={() => setDismissedFeedback(true)}
