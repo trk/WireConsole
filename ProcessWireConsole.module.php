@@ -109,10 +109,14 @@ class ProcessWireConsole extends ProcessReact
 							? count($runtime->getScheduledTasks())
 							: 0;
 
+						$statusValue = $isDown
+							? $this->_('Maintenance')
+							: $this->_('Online');
+
 						return [
 							[
 								'label' => $this->_('Status'),
-								'value' => $isDown ? $this->_('Maintenance') : $this->_('Online'),
+								'value' => $statusValue,
 								'tone' => $isDown ? 'warning' : 'success',
 							],
 							[
@@ -146,14 +150,28 @@ class ProcessWireConsole extends ProcessReact
 						$migrations = $canMigrations ? $runtime->getMigrationsStatus() : ['pending' => 0];
 						$pendingMigrations = (int) ($migrations['pending'] ?? 0);
 
+						$healthLabel = $isDown
+							? $this->_('Maintenance Mode Active (503)')
+							: $this->_('System Online & Healthy');
+						$statusMetricValue = $isDown
+							? $this->_('503 Down')
+							: $this->_('Online');
+						$migrationsSubtitle = $pendingMigrations > 0
+							? sprintf($this->_('%d pending migration(s)'), $pendingMigrations)
+							: $this->_('Database schema up to date');
+
 						return [
 							'status' => [
-								'label' => $isDown ? $this->_('Maintenance Mode Active (503)') : $this->_('System Online & Healthy'),
+								'label' => $healthLabel,
 								'tone' => $isDown ? 'warning' : 'success',
 								'detail' => sprintf('PHP %s', PHP_VERSION),
 							],
 							'metrics' => [
-								['label' => $this->_('Status'), 'value' => $isDown ? $this->_('503 Down') : $this->_('Online'), 'tone' => $isDown ? 'warning' : 'success'],
+								[
+									'label' => $this->_('Status'),
+									'value' => $statusMetricValue,
+									'tone' => $isDown ? 'warning' : 'success',
+								],
 								['label' => $this->_('Tasks'), 'value' => (string) $scheduledCount, 'tone' => 'primary'],
 								['label' => $this->_('Pending Migrations'), 'value' => (string) $pendingMigrations, 'tone' => $pendingMigrations > 0 ? 'warning' : 'muted'],
 							],
@@ -161,7 +179,7 @@ class ProcessWireConsole extends ProcessReact
 								[
 									'id' => 'con-migrations',
 									'title' => $this->_('Schema Migrations'),
-									'subtitle' => $pendingMigrations > 0 ? sprintf($this->_('%d pending migration(s)'), $pendingMigrations) : $this->_('Database schema up to date'),
+									'subtitle' => $migrationsSubtitle,
 									'badge' => $pendingMigrations > 0 ? (string) $pendingMigrations : 'OK',
 									'badgeVariant' => $pendingMigrations > 0 ? 'warning' : 'success',
 									'icon' => 'database',
@@ -437,7 +455,7 @@ class ProcessWireConsole extends ProcessReact
 						$inspectedFile = $actionResult['data'];
 					}
 				}
-			} elseif ($section === 'boost' && $runtime->isDemoMode()) {
+			} elseif ($section === 'boost' && $runtime->isDemoMode() && $this->isSameOriginDemoMcpRequest()) {
 				$mcpTool = trim(self::scalarString($input->get('mcp_tool')));
 				if ($mcpTool !== '') {
 					$demoMcp = $this->handleDemoMcpQuery(
@@ -471,7 +489,25 @@ class ProcessWireConsole extends ProcessReact
 			'logLimit' => self::scalarInt($input->get('limit'), 50),
 		];
 
-		$props = $runtime->buildWorkspacePayload($section, $options);
+		if (
+			$extracted['ok']
+			&& $action === ''
+			&& $feedback === null
+			&& $inspectCategory === ''
+			&& $this->inertia()->request->isPartial('WireConsole/Workspace')
+			&& $this->inertia()->request->partialOnly() === ['activeTab']
+		) {
+			$accessibleTabs = $runtime->getAccessibleTabs();
+			$resolvedActiveTab = ($accessibleTabs !== [] && !isset($accessibleTabs[$section]))
+				? (string) array_key_first($accessibleTabs)
+				: $section;
+
+			return (string) $this->inertiaRender('WireConsole/Workspace', [
+				'activeTab' => $resolvedActiveTab,
+			]);
+		}
+
+		$props = Inertia::withoutEntityEncoding(static fn(): array => $runtime->buildWorkspacePayload($section, $options));
 		$csrf = $this->wire()->session->CSRF;
 		$props['csrf'] = [
 			'name' => (string) $csrf->getTokenName(),
@@ -482,6 +518,34 @@ class ProcessWireConsole extends ProcessReact
 		}
 
 		return (string) $this->inertiaRender('WireConsole/Workspace', $props);
+	}
+
+	/**
+	 * Ensure demo-mode read-only MCP GET queries originate from same-origin Inertia or CSRF-authenticated requests.
+	 */
+	protected function isSameOriginDemoMcpRequest(): bool
+	{
+		$method = strtoupper(trim(self::scalarString($_SERVER['REQUEST_METHOD'] ?? 'GET', 'GET')));
+		if ($method !== 'GET') {
+			return false;
+		}
+
+		$isInertia = strtolower(trim(self::scalarString($_SERVER['HTTP_X_INERTIA'] ?? null))) === 'true';
+		if ($isInertia) {
+			return true;
+		}
+
+		$headerToken = trim(self::scalarString($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_SERVER['HTTP_X_XSRF_TOKEN'] ?? null)));
+		if ($headerToken === '') {
+			return false;
+		}
+
+		try {
+			$expectedToken = (string) $this->wire()->session->CSRF->getTokenValue();
+			return $expectedToken !== '' && hash_equals($expectedToken, $headerToken);
+		} catch (\Throwable) {
+			return false;
+		}
 	}
 
 	/**
@@ -770,26 +834,10 @@ class ProcessWireConsole extends ProcessReact
 			throw new WirePermissionException('Access denied.');
 		}
 
-		$tabs = $runtime->getAccessibleTabs();
-		$items = [];
-		$prevGroup = null;
-
-		foreach ($tabs as $key => $meta) {
-			$group = match ((string) $key) {
-				'overview' => 0,
-				'migrations', 'queues', 'seeding', 'scheduling', 'backup' => 1,
-				default => 2,
-			};
-			$items[] = [
-				'url' => $key === 'overview' ? '' : rawurlencode((string) $key) . '/',
-				'label' => $meta['label'],
-				'icon' => $meta['icon'],
-				'separator' => $prevGroup !== null && $group !== $prevGroup,
-			];
-			$prevGroup = $group;
-		}
-
-		return $this->buildAdminNavJSON($items, array_merge($options, ['add' => null]));
+		return $this->buildAdminNavJSONFromSections(
+			$runtime->buildNavSections('', '', []),
+			array_merge($options, ['add' => null])
+		);
 	}
 
 	/**
@@ -888,6 +936,11 @@ class ProcessWireConsole extends ProcessReact
 				'missing' => $this->_('Missing'),
 				'available' => $this->_('Available'),
 				'unavailable' => $this->_('Unavailable'),
+			],
+			'nav' => [
+				'system' => $this->_('System'),
+				'database' => $this->_('Database'),
+				'automation' => $this->_('Automation & Quality'),
 			],
 			'feedback' => [
 				'completed' => $this->_('Action Completed ({action})'),

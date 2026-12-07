@@ -543,10 +543,29 @@ trait InteractsWithTesting
 			}
 		}
 
-		$subcommandArgs = array_merge(['test'], $execFlags, $validated['tokens']);
+		$hasExplicitPath = $hasNonModulePath || $moduleNames !== [];
+		$positionalArgs = $validated['tokens'];
+		if (!$hasExplicitPath) {
+			$discoveredDirs = [];
+			if (is_dir($root . 'tests')) {
+				$discoveredDirs[] = 'tests';
+			}
+			$discoverer = $this->createDiscoverer();
+			if ($discoverer !== null) {
+				foreach ($discoverer->discoverPaths('tests') as $absDir) {
+					$rel = ltrim(str_replace('\\', '/', $this->toProjectRelativePath($absDir)), '/');
+					if ($rel !== '' && !in_array($rel, $discoveredDirs, true)) {
+						$discoveredDirs[] = $rel;
+					}
+				}
+			}
+			$positionalArgs = array_merge($positionalArgs, $discoveredDirs);
+		}
+
+		$pestArgs = array_merge($execFlags, $positionalArgs);
 		$displayCmd = 'vendor/bin/wire test' . ($validated['tokens'] !== [] ? ' ' . implode(' ', $validated['tokens']) : '');
 
-		return $this->executeWireCliSubprocess($subcommandArgs, $displayCmd, $timeoutSeconds);
+		return $this->executeWireCliSubprocess($pestArgs, $displayCmd, $timeoutSeconds, [], 'vendor/bin/pest');
 	}
 
 	/**
@@ -669,11 +688,12 @@ trait InteractsWithTesting
 		array $subcommandAndArgs,
 		string $displayCmd,
 		int $timeoutSeconds,
-		array $extraEnv = []
+		array $extraEnv = [],
+		string $relativeBinary = 'vendor/bin/wire'
 	): array {
 		$root = $this->getProjectRootPath();
 		$phpBin = $this->resolvePhpCliBinary();
-		$wireBin = $root . 'vendor/bin/wire';
+		$wireBin = $root . ltrim($relativeBinary, '/');
 		$cmdArray = array_merge([$phpBin, $wireBin], $subcommandAndArgs);
 
 		$descriptors = [

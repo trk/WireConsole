@@ -378,6 +378,28 @@ trait InteractsWithBoost
 	 */
 	public function getBoostStatus(): array
 	{
+		return $this->buildBoostStatus(true);
+	}
+
+	/**
+	 * Build Boost configuration and optional system-agent discovery telemetry.
+	 *
+	 * @return array{
+	 *   available: bool,
+	 *   version: string,
+	 *   hasConfig: bool,
+	 *   hasMapJson: bool,
+	 *   config: array{version: string, guidelines: bool, skills: bool, mcp: bool, modules: list<string>, agents: list<string>, generated_at: ?string},
+	 *   detectedProjectAgents: list<string>,
+	 *   detectedSystemAgents: list<string>,
+	 *   availableAgents: list<array{name: string, displayName: string, guidelinesPath: string, enabled: bool, detected: bool}>,
+	 *   discoverableModules: list<array{name: string, version: string, hasGuidelines: bool, hasSkills: bool, enabled: bool}>,
+	 *   enabledModuleCount: int,
+	 *   installedSkills: list<string>
+	 * }
+	 */
+	protected function buildBoostStatus(bool $detectAgents = true): array
+	{
 		$manager = $this->createBoostManager();
 		$root = $this->getProjectRootPath();
 		$installedSkills = $this->listInstalledSkillNames();
@@ -414,8 +436,8 @@ trait InteractsWithBoost
 		$config = $manager->loadConfig();
 		$enabledModules = $config['modules'];
 		$enabledAgents = $config['agents'];
-		$detectedProject = $manager->detectProjectAgents();
-		$detectedSystem = $manager->detectSystemAgents();
+		$detectedProject = $detectAgents ? $manager->detectProjectAgents() : [];
+		$detectedSystem = $detectAgents ? $manager->detectSystemAgents() : [];
 		$detectedMerged = array_values(array_unique(array_merge($detectedProject, $detectedSystem)));
 		$discoverableRaw = $manager->getDiscoverableModules();
 		$discoverableModules = [];

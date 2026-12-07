@@ -185,6 +185,89 @@ class ConsoleRuntime extends Wire
 	}
 
 	/**
+	 * Build categorized `AppShellNavSection[]` descriptors for both the React sidebar
+	 * and `ProcessWireConsole::___executeNavJSON()`.
+	 *
+	 * @param array<string, mixed> $overview Optional overview telemetry for pending/failed/due badges.
+	 * @return list<array{
+	 *   id: string,
+	 *   label: string,
+	 *   items: list<array<string, mixed>>
+	 * }>
+	 */
+	public function buildNavSections(string $activeTab = '', string $baseUrl = '', array $overview = []): array
+	{
+		$decode = static fn(string $text): string => html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		$accessibleTabs = $this->getAccessibleTabs();
+		$cleanBase = rtrim(trim($baseUrl), '/');
+		$base = $cleanBase !== '' ? $cleanBase . '/' : '';
+
+		$pendingMigrations = is_array($overview['migrations'] ?? null) ? (int) ($overview['migrations']['pending'] ?? 0) : 0;
+		$failedQueues = is_array($overview['queues'] ?? null) ? (int) ($overview['queues']['failedCount'] ?? 0) : 0;
+		$dueSchedules = is_array($overview['scheduling'] ?? null) ? (int) ($overview['scheduling']['dueCount'] ?? 0) : 0;
+
+		$groups = [
+			[
+				'id' => 'system',
+				'label' => $decode($this->_('System')),
+				'keys' => ['overview', 'logs'],
+			],
+			[
+				'id' => 'database',
+				'label' => $decode($this->_('Database')),
+				'keys' => ['migrations', 'seeding', 'backup'],
+			],
+			[
+				'id' => 'automation',
+				'label' => $decode($this->_('Automation & Quality')),
+				'keys' => ['queues', 'scheduling', 'testing', 'boost'],
+			],
+		];
+
+		$sections = [];
+		foreach ($groups as $group) {
+			$items = [];
+			foreach ($group['keys'] as $key) {
+				if (!isset($accessibleTabs[$key])) {
+					continue;
+				}
+				$meta = $accessibleTabs[$key];
+				$item = [
+					'id' => $key,
+					'key' => $key,
+					'label' => $meta['label'],
+					'icon' => $meta['icon'],
+					'href' => $key === 'overview' ? $base : $base . rawurlencode($key) . '/',
+					'active' => $activeTab !== '' && $activeTab === $key,
+				];
+
+				if ($key === 'migrations' && $pendingMigrations > 0) {
+					$item['badge'] = $pendingMigrations;
+					$item['badgeVariant'] = 'warning';
+				} elseif ($key === 'queues' && $failedQueues > 0) {
+					$item['badge'] = $failedQueues;
+					$item['badgeVariant'] = 'danger';
+				} elseif ($key === 'scheduling' && $dueSchedules > 0) {
+					$item['badge'] = $dueSchedules;
+					$item['badgeVariant'] = 'warning';
+				}
+
+				$items[] = $item;
+			}
+
+			if ($items !== []) {
+				$sections[] = [
+					'id' => $group['id'],
+					'label' => $group['label'],
+					'items' => $items,
+				];
+			}
+		}
+
+		return $sections;
+	}
+
+	/**
 	 * Search accessible Console sections and discovered project artifacts for the Command Palette (`/_react/command-search`).
 	 *
 	 * @return list<array{id: string, label: string, subtitle: string, badge: string, icon: string, href: string, isInertia: bool}>
@@ -833,6 +916,23 @@ class ConsoleRuntime extends Wire
 	 * @param array<string, mixed> $options
 	 * @return array<string, mixed>
 	 */
+	/**
+	 * Evaluate translations without ProcessWire's HTML entity encoding so React/JSON responses never emit `&quot;` / `&gt;`.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	public function _($text)
+	{
+		return (string) \ProcessWire\Inertia::withoutEntityEncoding(fn(): string => (string) parent::_($text));
+	}
+
+	/**
+	 * Build the full Inertia workspace payload scoped to the current user's permissions.
+	 *
+	 * @param array<string, mixed> $options
+	 * @return array<string, mixed>
+	 */
 	public function buildWorkspacePayload(string $activeTab = 'overview', array $options = []): array
 	{
 		$accessibleTabs = $this->getAccessibleTabs();
@@ -841,10 +941,11 @@ class ConsoleRuntime extends Wire
 		}
 
 		$canViewBackups = $this->userCanView(self::PERMISSION_BACKUP);
+		$canViewBoost = $this->userCanView(self::PERMISSION_BOOST);
 		$migrationsStatus = $this->getMigrationsStatus();
 		$allBackups = $canViewBackups ? $this->listBackups(1000) : [];
 		$testingEnvironment = $this->getTestingEnvironment();
-		$boostStatus = $this->getBoostStatus();
+		$boostStatus = $this->buildBoostStatus($canViewBoost);
 		$seeders = $this->getDiscoveredSeeders();
 		$scheduledTasks = $this->getScheduledTasks();
 
@@ -874,12 +975,15 @@ class ConsoleRuntime extends Wire
 		}
 
 		$isSuperuser = $this->isSuperuser();
+		$actionUrl = $this->payloadString($options, 'actionUrl');
+		$navBaseUrl = (string) preg_replace('#/action/?$#', '/', $actionUrl);
 		$payload = [
 			'activeTab' => $activeTab,
 			'tabs' => $accessibleTabs,
+			'navSections' => $this->buildNavSections($activeTab, $navBaseUrl, $overview),
 			'isSuperuser' => $isSuperuser,
 			'isDemoMode' => $this->isDemoMode(),
-			'actionUrl' => $this->payloadString($options, 'actionUrl'),
+			'actionUrl' => $actionUrl,
 			'downloadBackupUrl' => $this->payloadString($options, 'downloadBackupUrl'),
 			'feedback' => $options['feedback'] ?? null,
 			'inspectedFile' => $inspectedFile,
@@ -945,6 +1049,19 @@ class ConsoleRuntime extends Wire
 	 */
 	protected function redactWorkspacePathsForNonSuperuser(array $payload): array
 	{
+		$rootPathWithSlash = $this->getProjectRootPath();
+		$rootPathNoSlash = rtrim($rootPathWithSlash, '/');
+		$stripHostRoot = static function (string $value) use ($rootPathWithSlash, $rootPathNoSlash): string {
+			if ($rootPathWithSlash !== '') {
+				$value = str_replace($rootPathWithSlash, '', $value);
+			}
+			if ($rootPathNoSlash !== '') {
+				$value = str_replace($rootPathNoSlash, '', $value);
+			}
+
+			return $value;
+		};
+
 		if (isset($payload['overview']) && is_array($payload['overview'])) {
 			if (isset($payload['overview']['packages']) && is_array($payload['overview']['packages'])) {
 				$payload['overview']['packages']['rootPath'] = '/';
@@ -960,18 +1077,6 @@ class ConsoleRuntime extends Wire
 		}
 
 		if (isset($payload['queues']) && is_array($payload['queues'])) {
-			$rootPathWithSlash = $this->getProjectRootPath();
-			$rootPathNoSlash = rtrim($rootPathWithSlash, '/');
-			$stripHostRoot = static function (string $value) use ($rootPathWithSlash, $rootPathNoSlash): string {
-				if ($rootPathWithSlash !== '') {
-					$value = str_replace($rootPathWithSlash, '', $value);
-				}
-				if ($rootPathNoSlash !== '') {
-					$value = str_replace($rootPathNoSlash, '', $value);
-				}
-
-				return $value;
-			};
 
 			if (isset($payload['queues']['discoveredQueues']) && is_array($payload['queues']['discoveredQueues'])) {
 				foreach ($payload['queues']['discoveredQueues'] as $idx => $item) {
@@ -1024,6 +1129,25 @@ class ConsoleRuntime extends Wire
 			foreach ($payload['testing']['files'] as $idx => $item) {
 				if (is_array($item) && isset($item['relativePath']) && is_string($item['relativePath'])) {
 					$payload['testing']['files'][$idx]['path'] = $item['relativePath'];
+				}
+			}
+		}
+
+		if (isset($payload['logs']['entries']) && is_array($payload['logs']['entries'])) {
+			foreach ($payload['logs']['entries'] as $idx => $entry) {
+				if (!is_array($entry)) {
+					continue;
+				}
+				if (isset($entry['text']) && is_string($entry['text'])) {
+					$payload['logs']['entries'][$idx]['text'] = $stripHostRoot($entry['text']);
+				}
+				if (isset($entry['audit']) && is_array($entry['audit'])) {
+					if (isset($entry['audit']['status']) && is_string($entry['audit']['status'])) {
+						$payload['logs']['entries'][$idx]['audit']['status'] = $stripHostRoot($entry['audit']['status']);
+					}
+					if (isset($entry['audit']['contextFormatted']) && is_string($entry['audit']['contextFormatted'])) {
+						$payload['logs']['entries'][$idx]['audit']['contextFormatted'] = $stripHostRoot($entry['audit']['contextFormatted']);
+					}
 				}
 			}
 		}
