@@ -52,7 +52,7 @@ test('ProcessWireConsole defines the Inertia + React Console process module meta
 	$info = (require dirname(__DIR__, 2) . '/ProcessWireConsole.info.php');
 
 	expect($info['title'])->toBe('Console')
-		->and($info['version'])->toBe(221)
+		->and($info['version'])->toBe(222)
 		->and($info['singular'])->toBeTrue()
 		->and($info['autoload'])->toBeFalse()
 		->and($info['reactCapabilities'])->toBe(['workspace', 'icons', 'commandSearch'])

@@ -6,7 +6,7 @@ namespace ProcessWire;
 
 return [
 	'title' => 'Console',
-	'version' => 221,
+	'version' => 222,
 	'summary' => 'Administrative workspace for system health, schema migrations, queues, seeders, scheduled tasks, database backups, testing, AI skills, and activity logs.',
 	'author' => 'Iskender TOTOGLU',
 	'href' => 'https://github.com/trk/WireConsole',

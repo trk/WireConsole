@@ -251,7 +251,7 @@ class ProcessWireConsole extends ProcessReact
 			return [];
 		}
 
-		$ver = (string) (@filemtime($scriptPath) ?: '2.2.1');
+		$ver = (string) (@filemtime($scriptPath) ?: '2.2.2');
 		$moduleUrl = rtrim((string) $config->urls->siteModules, '/') . '/' . basename(__DIR__) . '/';
 		try {
 			$iconAssets = React::instance($this)->resolveModuleAssetUrl('ReactIcons.js');
@@ -279,7 +279,7 @@ class ProcessWireConsole extends ProcessReact
 			return [];
 		}
 
-		$ver = (string) (@filemtime($stylePath) ?: '2.2.1');
+		$ver = (string) (@filemtime($stylePath) ?: '2.2.2');
 		$moduleUrl = rtrim((string) $config->urls->siteModules, '/') . '/' . basename(__DIR__) . '/';
 
 		return [$moduleUrl . 'dist/WireConsole.css?v=' . $ver];
