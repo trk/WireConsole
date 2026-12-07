@@ -19,7 +19,7 @@ if (!$runtime->userCanView(ProcessWireConsole::PERMISSION_LOGS)) {
 $auditEntries = $runtime->readLogEntries(ConsoleRuntime::LOG_CHANNEL, 25);
 $queueStatus = $runtime->getQueuesStatus(20);
 
-$failedCount = count($queueStatus['failed'] ?? []);
+$failedCount = (int) ($queueStatus['failedCount'] ?? 0);
 if ($failedCount > 0) {
 	$wire->log->save('deploy-checks', "Warning: {$failedCount} failed queue job(s) detected.");
 }
