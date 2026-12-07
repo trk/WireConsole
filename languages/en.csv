@@ -23,7 +23,6 @@ Tasks,Tasks,,site/modules/WireConsole/ProcessWireConsole.module.php,ef615563c8e8
 Logs,Logs,,site/modules/WireConsole/ProcessWireConsole.module.php,b2d37ae1cedf42ff874289b721860af2
 "Open Console","Open Console",,site/modules/WireConsole/ProcessWireConsole.module.php,f1ea2ce47c3e71a6a3e3e2a6bb1164aa
 "System Logs","System Logs",,site/modules/WireConsole/ProcessWireConsole.module.php,aeecbbb69417fe48f1eadcd84373a2b3
-"Access denied.","Access denied.",,site/modules/WireConsole/ProcessWireConsole.module.php,652122103181aa2752efaecab300edf0
 "Invalid or missing CSRF token. Please refresh and try again.","Invalid or missing CSRF token. Please refresh and try again.",,site/modules/WireConsole/ProcessWireConsole.module.php,18adb91549b4b3324012ffd074ee2a78
 "Superuser permission is required to execute read-only MCP inspection tools.","Superuser permission is required to execute read-only MCP inspection tools.",,site/modules/WireConsole/ProcessWireConsole.module.php,40530710c03bbb1daa39a3226bef7058
 "Request payload exceeds the maximum allowed size of %d bytes.","Request payload exceeds the maximum allowed size of %d bytes.",,site/modules/WireConsole/ProcessWireConsole.module.php,cabd7bceffefcac1436db2d2d9b132b5
@@ -54,6 +53,8 @@ ID,ID,,site/modules/WireConsole/ProcessWireConsole.module.php,b718adec73e04ce3ec
 Missing,Missing,,site/modules/WireConsole/ProcessWireConsole.module.php,2aee0be2678ee90fd327cc186826438e
 Available,Available,,site/modules/WireConsole/ProcessWireConsole.module.php,78945de8de090e90045d299651a68a9b
 Unavailable,Unavailable,,site/modules/WireConsole/ProcessWireConsole.module.php,453e6aa38d87b28ccae545967c53004f
+Database,Database,,site/modules/WireConsole/ProcessWireConsole.module.php,e307db07b3975fef922a80d07455ee5e
+"Automation & Quality","Automation & Quality",,site/modules/WireConsole/ProcessWireConsole.module.php,d8d2c98850c907bdba1c16833dfe70c2
 "Action Completed ({action})","Action Completed ({action})",,site/modules/WireConsole/ProcessWireConsole.module.php,e22ed0d45345a10fcd618acd390b4b9c
 "Action Failed ({action})","Action Failed ({action})",,site/modules/WireConsole/ProcessWireConsole.module.php,e8bdcf695b3aabc678a362f666026b1c
 "Source Inspector","Source Inspector",,site/modules/WireConsole/ProcessWireConsole.module.php,fd7b47d6ab193993481004fab80532b4
@@ -653,5 +654,8 @@ Testing,Testing,,site/modules/WireConsole/src/ConsoleRuntime.php,fa6a5a3224d7da6
 "Inspect and synchronize AI guidelines, skills, and MCP configuration.","Inspect and synchronize AI guidelines, skills, and MCP configuration.",,site/modules/WireConsole/src/ConsoleRuntime.php,4a2a049da7a5937519005d659239d5b2
 "Logs & Audit","Logs & Audit",,site/modules/WireConsole/src/ConsoleRuntime.php,5a2de0481b85697c35470643ae976f1e
 "Inspect security audit logs and application log channels.","Inspect security audit logs and application log channels.",,site/modules/WireConsole/src/ConsoleRuntime.php,5f52b87c5ad38f50b39044623199ff84
+System,System,,site/modules/WireConsole/src/ConsoleRuntime.php,a45da96d0bf6575970f2d27af22be28a
+Database,Database,,site/modules/WireConsole/src/ConsoleRuntime.php,e307db07b3975fef922a80d07455ee5e
+"Automation & Quality","Automation & Quality",,site/modules/WireConsole/src/ConsoleRuntime.php,d8d2c98850c907bdba1c16833dfe70c2
 "Console command runtime is unavailable because trk/processwire-console is not installed.","Console command runtime is unavailable because trk/processwire-console is not installed.",,site/modules/WireConsole/src/ConsoleRuntime.php,784ba7cac1718e957a2ae2d54a4bd0f7
 "Command execution failed.","Command execution failed.",,site/modules/WireConsole/src/ConsoleRuntime.php,a32283796554c6533b2a0f79fc5de2ad
