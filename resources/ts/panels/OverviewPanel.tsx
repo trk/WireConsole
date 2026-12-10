@@ -14,10 +14,9 @@ import {
 	CliBox,
 	Input,
 	Label,
-	Select,
 	StatCard,
 } from '@pw/react/ui';
-import { SchemaField } from '@pw/react/fields';
+import { ComboboxFieldControl, SchemaField } from '@pw/react/fields';
 import { useTranslations } from '@pw/react/hooks';
 import type { ActionHelperProps, OverviewPayload } from '../types';
 
@@ -124,7 +123,7 @@ export function OverviewPanel({
 
 			{/* Operations Control Row: Maintenance Mode & System Caches */}
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-				<Card className="min-w-0">
+				<Card className="flex min-w-0 flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<div className="flex items-center gap-2">
@@ -141,9 +140,9 @@ export function OverviewPanel({
 							{t('overview.maintenanceDescription', 'Temporarily pause public site access with a friendly maintenance screen.')}
 						</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						{maintenance.isDown ? (
-							<div className="space-y-3">
+							<div className="flex flex-1 flex-col space-y-3">
 								<Alert variant="warning" className="text-xs">
 									<AlertTitle>{t('overview.maintenanceAlertTitle', 'Application is currently in maintenance mode')}</AlertTitle>
 									<AlertDescription className="mt-1 opacity-90">
@@ -161,11 +160,10 @@ export function OverviewPanel({
 									</AlertDescription>
 								</Alert>
 								<CliBox
-									wrap
 									command="php vendor/bin/wire up"
 									label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 								/>
-								<div className="flex justify-end">
+								<div className="mt-auto flex justify-end pt-2">
 									<Button
 										variant="default"
 										icon="player-play"
@@ -186,7 +184,7 @@ export function OverviewPanel({
 								</div>
 							</div>
 						) : (
-							<div className="space-y-3">
+							<div className="flex flex-1 flex-col space-y-3">
 								<div className="space-y-3">
 									<SchemaField
 										field={{
@@ -214,11 +212,10 @@ export function OverviewPanel({
 									</div>
 								</div>
 								<CliBox
-									wrap
 									command={`php vendor/bin/wire down --retry=${maintenanceRetry || 3600}`}
 									label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 								/>
-								<div className="flex justify-end">
+								<div className="mt-auto flex justify-end pt-2">
 									<Button
 										variant="destructive"
 										icon="power"
@@ -246,7 +243,7 @@ export function OverviewPanel({
 					</CardContent>
 				</Card>
 
-				<Card className="min-w-0">
+				<Card className="flex min-w-0 flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<div className="flex items-center gap-2">
@@ -259,18 +256,20 @@ export function OverviewPanel({
 							{t('overview.cacheFlushDescription', 'Clear template, module, and database caches when updates do not appear right away.')}
 						</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="cache-clear-mode">{t('overview.cacheTargetScope', 'Cache Target Scope')}</Label>
-							<Select
+							<ComboboxFieldControl
 								id="cache-clear-mode"
+								name="cache_clear_mode"
+								controlType="combobox"
+								clearable={false}
 								value={cacheMode}
-								onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCacheMode(e.target.value)}
+								onValueChange={(_name: string, nextVal: unknown) => setCacheMode(String(nextVal ?? 'all'))}
 								options={cacheModeOptions}
 							/>
 						</div>
 						<CliBox
-							wrap
 							command={
 								cacheMode === 'wire'
 									? "php vendor/bin/wire cache:wire:clear --pattern='%'"
@@ -280,7 +279,7 @@ export function OverviewPanel({
 							}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								variant="secondary"
 								icon="refresh"
@@ -366,11 +365,11 @@ export function OverviewPanel({
 								type="button"
 								disabled={!canAccessTab('seeding')}
 								onClick={() => onNavigateTab('seeding')}
-								className="cursor-pointer rounded-lg border border-border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+								className="flex cursor-pointer flex-col justify-between rounded-lg border border-border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
 							>
 								<div className="text-xs text-muted-foreground">{t('overview.databaseSeedersCard', 'Database Seeders')}</div>
 								<div className="mt-1 text-lg font-semibold tabular-nums">{seeding.discoveredCount ?? 0}</div>
-								<div className="text-[11px] text-muted-foreground">
+								<div className="truncate text-[11px] text-muted-foreground">
 									{t(
 										'overview.fakerStatus',
 										{
@@ -387,11 +386,11 @@ export function OverviewPanel({
 								type="button"
 								disabled={!canAccessTab('scheduling')}
 								onClick={() => onNavigateTab('scheduling')}
-								className="cursor-pointer rounded-lg border border-border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+								className="flex cursor-pointer flex-col justify-between rounded-lg border border-border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
 							>
 								<div className="text-xs text-muted-foreground">{t('overview.scheduledTasksCard', 'Scheduled Tasks')}</div>
 								<div className="mt-1 text-lg font-semibold tabular-nums">{scheduling.discoveredCount ?? 0}</div>
-								<div className="text-[11px] text-muted-foreground">
+								<div className="truncate text-[11px] text-muted-foreground">
 									{t('overview.dueNowCount', { count: scheduling.dueCount ?? 0 }, 'Due now: {count}')}
 								</div>
 							</button>
@@ -400,10 +399,25 @@ export function OverviewPanel({
 								type="button"
 								disabled={!canAccessTab('testing')}
 								onClick={() => onNavigateTab('testing')}
-								className="cursor-pointer rounded-lg border border-border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+								title={t(
+									'overview.runnersStatusSummary',
+									{
+										pest: testing.ready
+											? t('queues.ready', 'Ready')
+											: t('workspace.unavailable', 'Unavailable'),
+										e2e: testing.e2eReady
+											? t('queues.ready', 'Ready')
+											: t('workspace.unavailable', 'Unavailable'),
+									},
+									'Pest: {pest} • E2E: {e2e}'
+								)}
+								className="flex cursor-pointer flex-col justify-between rounded-lg border border-border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
 							>
 								<div className="text-xs text-muted-foreground">{t('overview.testSuitesCard', 'Automated Tests')}</div>
 								<div className="mt-1 text-lg font-semibold tabular-nums">
+									{(testing.testFileCount ?? 0) + (testing.e2eFileCount ?? 0)}
+								</div>
+								<div className="truncate text-[11px] text-muted-foreground">
 									{t(
 										'overview.testSuitesBreakdown',
 										{
@@ -413,31 +427,20 @@ export function OverviewPanel({
 										'{pest} Pest • {e2e} E2E'
 									)}
 								</div>
-								<div className="text-[11px] text-muted-foreground">
-									{t(
-										'overview.runnersStatusSummary',
-										{
-											pest: testing.ready
-												? t('queues.ready', 'Ready')
-												: t('workspace.unavailable', 'Unavailable'),
-											e2e: testing.e2eReady
-												? t('queues.ready', 'Ready')
-												: t('workspace.unavailable', 'Unavailable'),
-										},
-										'Pest: {pest} • E2E: {e2e}'
-									)}
-								</div>
 							</button>
 
 							<button
 								type="button"
 								disabled={!canAccessTab('logs')}
 								onClick={() => onNavigateTab('logs')}
-								className="cursor-pointer rounded-lg border border-border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+								title="wire-console-audit"
+								className="flex cursor-pointer flex-col justify-between rounded-lg border border-border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
 							>
 								<div className="text-xs text-muted-foreground">{t('overview.securityAuditCard', 'Security & Audit')}</div>
-								<div className="mt-1 text-lg font-semibold">{t('overview.rbacRateLimitLabel', 'RBAC + Rate Limit')}</div>
-								<div className="text-[11px] text-muted-foreground">wire-console-audit</div>
+								<div className="mt-1 text-lg font-semibold">{t('overview.securityAuditActive', 'Active')}</div>
+								<div className="truncate text-[11px] text-muted-foreground">
+									{t('overview.rbacRateLimitLabel', 'RBAC + Rate Limit')}
+								</div>
 							</button>
 						</div>
 					</CardContent>

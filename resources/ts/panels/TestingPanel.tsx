@@ -23,7 +23,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@pw/react/ui';
-import { SchemaField } from '@pw/react/fields';
+import { SchemaField, SegmentedFieldControl } from '@pw/react/fields';
 import { useTranslations } from '@pw/react/hooks';
 import type { ActionHelperProps, DiscoveredTestFile, TestingPayload } from '../types';
 
@@ -51,6 +51,8 @@ export function TestingPanel({
 	const [testKind, setTestKind] = useState('feature');
 	const [newTestName, setNewTestName] = useState('');
 	const [newTestModule, setNewTestModule] = useState('');
+	const [fileSearch, setFileSearch] = useState('');
+	const [runnerFilter, setRunnerFilter] = useState<'all' | 'pest' | 'playwright'>('all');
 
 	if (!testing) {
 		return (
@@ -67,6 +69,23 @@ export function TestingPanel({
 	const pestFiles = files.filter((f) => f.runner !== 'playwright');
 	const e2eFiles = files.filter((f) => f.runner === 'playwright');
 	const lastResult = testing.lastResult ?? null;
+	const normalizedSearch = fileSearch.trim().toLowerCase();
+	const filteredFiles = files.filter((f) => {
+		if (runnerFilter === 'pest' && f.runner === 'playwright') {
+			return false;
+		}
+		if (runnerFilter === 'playwright' && f.runner !== 'playwright') {
+			return false;
+		}
+		if (normalizedSearch === '') {
+			return true;
+		}
+		return (
+			f.name.toLowerCase().includes(normalizedSearch) ||
+			f.suite.toLowerCase().includes(normalizedSearch) ||
+			f.relativePath.toLowerCase().includes(normalizedSearch)
+		);
+	});
 
 	const testPathOptions = pestFiles.map((f) => ({
 		value: f.relativePath,
@@ -124,19 +143,27 @@ export function TestingPanel({
 					icon="cpu"
 					tone={env.e2eReady ? 'success' : 'warning'}
 				/>
-				<StatCard
-					label={t('testing.runnerConfigs', 'Runner Configurations')}
-					value={t(
-						'testing.configsSummaryValue',
-						{
-							phpunit: env.hasPhpunitXml ? t('testing.detected', 'Detected') : t('testing.defaultLabel', 'Default'),
-							playwright: env.hasPlaywrightConfig ? t('testing.detected', 'Detected') : t('workspace.missing', 'Missing'),
-						},
-						'Pest: {phpunit} • E2E: {playwright}'
-					)}
-					hint={t('testing.runnerConfigsHint', 'phpunit.xml • playwright.config.ts')}
-					icon="adjustments-horizontal"
-				/>
+				<div title={t('testing.runnerConfigsHint', 'phpunit.xml • playwright.config.ts')}>
+					<StatCard
+						label={t('testing.runnerConfigs', 'Runner Configurations')}
+						value={
+							env.hasPhpunitXml && env.hasPlaywrightConfig
+								? t('testing.detected', 'Detected')
+								: env.hasPlaywrightConfig
+									? t('queues.ready', 'Ready')
+									: t('testing.defaultLabel', 'Default')
+						}
+						hint={t(
+							'testing.configsSummaryValue',
+							{
+								phpunit: env.hasPhpunitXml ? t('testing.detected', 'Detected') : t('testing.defaultLabel', 'Default'),
+								playwright: env.hasPlaywrightConfig ? t('testing.detected', 'Detected') : t('workspace.missing', 'Missing'),
+							},
+							'Pest: {phpunit} • E2E: {playwright}'
+						)}
+						icon="adjustments-horizontal"
+					/>
+				</div>
 				<StatCard
 					label={t('testing.lastRunStatus', 'Last Run Status')}
 					value={
@@ -153,7 +180,7 @@ export function TestingPanel({
 			</div>
 
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="flask" className="h-4 w-4 text-primary" />
@@ -161,7 +188,7 @@ export function TestingPanel({
 						</div>
 						<CardDescription>{t('testing.executeDesc', 'Run allowlisted Pest PHP suites or filter by test name via isolated proc_open.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="test-path">{t('testing.targetPathLabel', 'Target File / Suite Path')}</Label>
 							<Combobox
@@ -203,12 +230,11 @@ export function TestingPanel({
 						/>
 
 						<CliBox
-							wrap
 							command={`php vendor/bin/wire test${testPath ? ` ${testPath}` : ''}${testFilter ? ` --filter=${testFilter}` : ''}${testGroup ? ` --group=${testGroup}` : ''}${stopOnFailure ? ' --stop-on-failure' : ''}`}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
 
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								icon="player-play"
 								disabled={!isSuperuser || busyAction !== null || !env.ready}
@@ -239,7 +265,7 @@ export function TestingPanel({
 					</CardContent>
 				</Card>
 
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="cpu" className="h-4 w-4 text-primary" />
@@ -247,7 +273,7 @@ export function TestingPanel({
 						</div>
 						<CardDescription>{t('testing.executeE2eDesc', 'Run headless browser and WCAG accessibility specs via vendor/bin/wire test:e2e.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="e2e-path">{t('testing.e2eTargetPathLabel', 'Target E2E Spec Path')}</Label>
 							<Combobox
@@ -282,12 +308,11 @@ export function TestingPanel({
 						</div>
 
 						<CliBox
-							wrap
 							command={e2eCliCommand}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
 
-						<div className="flex flex-wrap items-center justify-end gap-2">
+						<div className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-2">
 							<Button
 								variant="outline"
 								size="sm"
@@ -338,7 +363,7 @@ export function TestingPanel({
 					</CardContent>
 				</Card>
 
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="plus" className="h-4 w-4 text-primary" />
@@ -346,7 +371,7 @@ export function TestingPanel({
 						</div>
 						<CardDescription>{t('testing.scaffoldDesc', 'Create a Pest PHP test or Playwright E2E spec in site/tests/ or an installed module.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<SchemaField
 							field={{
 								id: 'make-test-kind',
@@ -388,11 +413,10 @@ export function TestingPanel({
 							/>
 						</div>
 						<CliBox
-							wrap
 							command={scaffoldCliCommand}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								variant="secondary"
 								icon="plus"
@@ -439,8 +463,49 @@ export function TestingPanel({
 
 			<Card>
 				<CardHeader className="pb-3">
-					<CardTitle>{t('testing.discoveredFilesCount', { count: files.length }, 'Discovered Test & E2E Files ({count})')}</CardTitle>
-					<CardDescription>{t('testing.discoveredFilesDesc', 'All *Test.php and *.spec.ts files across project, site, and active modules')}</CardDescription>
+					<div className="flex flex-wrap items-start justify-between gap-3">
+						<div>
+							<CardTitle>{t('testing.discoveredFilesCount', { count: filteredFiles.length }, 'Discovered Test & E2E Files ({count})')}</CardTitle>
+							<CardDescription>{t('testing.discoveredFilesDesc', 'All *Test.php and *.spec.ts files across project, site, and active modules')}</CardDescription>
+						</div>
+						{files.length > 0 && (
+							<div className="flex flex-wrap items-center gap-2">
+								<Input
+									id="testing-files-search"
+									className="w-60 max-w-full"
+									placeholder={t('testing.filterFilesPlaceholder', 'Filter by test name, suite, or path...')}
+									aria-label={t('testing.filterFilesPlaceholder', 'Filter by test name, suite, or path...')}
+									value={fileSearch}
+									onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFileSearch(e.target.value)}
+								/>
+								<SegmentedFieldControl
+									id="testing-runner-filter"
+									name="testing_runner_filter"
+									controlType="segmented"
+									value={runnerFilter}
+									onValueChange={(_name: string, nextVal: unknown) =>
+										setRunnerFilter(
+											nextVal === 'pest' || nextVal === 'playwright' ? nextVal : 'all'
+										)
+									}
+									options={[
+										{
+											value: 'all',
+											label: t('testing.allRunnersFilter', { count: files.length }, 'All ({count})'),
+										},
+										{
+											value: 'pest',
+											label: `${t('testing.pestBadge', 'Pest')} (${pestFiles.length})`,
+										},
+										{
+											value: 'playwright',
+											label: `${t('testing.playwrightBadge', 'Playwright')} (${e2eFiles.length})`,
+										},
+									]}
+								/>
+							</div>
+						)}
+					</div>
 				</CardHeader>
 				<CardContent>
 					{files.length === 0 ? (
@@ -449,96 +514,115 @@ export function TestingPanel({
 							title={t('testing.emptyTitle', 'No Test Files Discovered')}
 							description={t('testing.emptyDescription', 'Scaffold your first Pest test or Playwright E2E spec above.')}
 						/>
+					) : filteredFiles.length === 0 ? (
+						<p className="py-8 text-center text-xs text-muted-foreground">
+							{t('testing.noMatchingFiles', 'No test files match your current filter.')}
+						</p>
 					) : (
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead>{t('testing.testNameHead', 'Test Name')}</TableHead>
-									<TableHead>{t('testing.runnerHead', 'Runner')}</TableHead>
-									<TableHead>{t('testing.suiteHead', 'Suite')}</TableHead>
-									<TableHead>{t('testing.relativePathHead', 'Relative Path')}</TableHead>
-									<TableHead className="text-right">{t('workspace.actionsHead', 'Actions')}</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{files.map((file) => {
-									const isPlaywright = file.runner === 'playwright';
-									return (
-										<TableRow key={file.id}>
-											<TableCell className="font-mono text-xs font-medium">{file.name}</TableCell>
-											<TableCell>
-												<Badge variant={isPlaywright ? 'secondary' : 'success'}>
-													{isPlaywright ? t('testing.playwrightBadge', 'Playwright') : t('testing.pestBadge', 'Pest')}
-												</Badge>
-											</TableCell>
-											<TableCell><Badge variant="outline">{file.suite}</Badge></TableCell>
-											<TableCell className="font-mono text-xs text-muted-foreground">{file.relativePath}</TableCell>
-											<TableCell className="text-right">
-												<div className="inline-flex items-center gap-1">
-													<Button
-														variant="ghost"
-														size="sm"
-														icon="eye"
-														onClick={() => inspectFile('test', file.id)}
-													>
-														{t('workspace.source', 'Source')}
-													</Button>
-													{isPlaywright ? (
+						<div
+							className="max-h-[30rem] overflow-y-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							tabIndex={0}
+							role="region"
+							aria-label={t('testing.discoveredFilesCount', { count: filteredFiles.length }, 'Discovered Test & E2E Files ({count})')}
+						>
+							<Table className="min-w-[780px] table-fixed">
+								<TableHeader>
+									<TableRow>
+										<TableHead className="w-[26%]">{t('testing.testNameHead', 'Test Name')}</TableHead>
+										<TableHead className="w-24">{t('testing.runnerHead', 'Runner')}</TableHead>
+										<TableHead className="w-40">{t('testing.suiteHead', 'Suite')}</TableHead>
+										<TableHead>{t('testing.relativePathHead', 'Relative Path')}</TableHead>
+										<TableHead className="w-48 text-right">{t('workspace.actionsHead', 'Actions')}</TableHead>
+									</TableRow>
+								</TableHeader>
+								<TableBody>
+									{filteredFiles.map((file) => {
+										const isPlaywright = file.runner === 'playwright';
+										return (
+											<TableRow key={file.id}>
+												<TableCell className="truncate font-mono text-xs font-medium" title={file.name}>
+													{file.name}
+												</TableCell>
+												<TableCell className="whitespace-nowrap">
+													<Badge variant={isPlaywright ? 'secondary' : 'success'}>
+														{isPlaywright ? t('testing.playwrightBadge', 'Playwright') : t('testing.pestBadge', 'Pest')}
+													</Badge>
+												</TableCell>
+												<TableCell className="truncate" title={file.suite}>
+													<Badge variant="outline" className="max-w-full truncate">
+														{file.suite}
+													</Badge>
+												</TableCell>
+												<TableCell className="truncate font-mono text-xs text-muted-foreground" title={file.relativePath}>
+													{file.relativePath}
+												</TableCell>
+												<TableCell className="whitespace-nowrap text-right">
+													<div className="inline-flex items-center gap-1">
 														<Button
-															variant="outline"
+															variant="ghost"
 															size="sm"
-															icon="player-play"
-															disabled={!isSuperuser || busyAction !== null || !env.e2eReady}
-															onClick={() =>
-																openConfirm({
-																	action: 'runE2eTests',
-																	guardKey: 'testing_e2e_run',
-																	confirmWord: 'E2E',
-																	variant: 'primary',
-																	title: t('testing.runSingleConfirmTitle', { name: file.name }, 'Run {name}'),
-																	description: t(
-																		'testing.runSingleE2eConfirmDesc',
-																		{ path: file.relativePath },
-																		'Execute {path} via vendor/bin/wire test:e2e.'
-																	),
-																	payload: { e2e_path: file.relativePath },
-																})
-															}
+															icon="eye"
+															onClick={() => inspectFile('test', file.id)}
 														>
-															{t('workspace.run', 'Run')}
+															{t('workspace.source', 'Source')}
 														</Button>
-													) : (
-														<Button
-															variant="outline"
-															size="sm"
-															icon="player-play"
-															disabled={!isSuperuser || busyAction !== null || !env.ready}
-															onClick={() =>
-																openConfirm({
-																	action: 'runTests',
-																	guardKey: 'testing_run',
-																	confirmWord: 'TEST',
-																	variant: 'primary',
-																	title: t('testing.runSingleConfirmTitle', { name: file.name }, 'Run {name}'),
-																	description: t(
-																		'testing.runSingleConfirmDesc',
-																		{ path: file.relativePath },
-																		'Execute {path} via vendor/bin/wire test.'
-																	),
-																	payload: { test_path: file.relativePath },
-																})
-															}
-														>
-															{t('workspace.run', 'Run')}
-														</Button>
-													)}
-												</div>
-											</TableCell>
-										</TableRow>
-									);
-								})}
-							</TableBody>
-						</Table>
+														{isPlaywright ? (
+															<Button
+																variant="outline"
+																size="sm"
+																icon="player-play"
+																disabled={!isSuperuser || busyAction !== null || !env.e2eReady}
+																onClick={() =>
+																	openConfirm({
+																		action: 'runE2eTests',
+																		guardKey: 'testing_e2e_run',
+																		confirmWord: 'E2E',
+																		variant: 'primary',
+																		title: t('testing.runSingleConfirmTitle', { name: file.name }, 'Run {name}'),
+																		description: t(
+																			'testing.runSingleE2eConfirmDesc',
+																			{ path: file.relativePath },
+																			'Execute {path} via vendor/bin/wire test:e2e.'
+																		),
+																		payload: { e2e_path: file.relativePath },
+																	})
+																}
+															>
+																{t('workspace.run', 'Run')}
+															</Button>
+														) : (
+															<Button
+																variant="outline"
+																size="sm"
+																icon="player-play"
+																disabled={!isSuperuser || busyAction !== null || !env.ready}
+																onClick={() =>
+																	openConfirm({
+																		action: 'runTests',
+																		guardKey: 'testing_run',
+																		confirmWord: 'TEST',
+																		variant: 'primary',
+																		title: t('testing.runSingleConfirmTitle', { name: file.name }, 'Run {name}'),
+																		description: t(
+																			'testing.runSingleConfirmDesc',
+																			{ path: file.relativePath },
+																			'Execute {path} via vendor/bin/wire test.'
+																		),
+																		payload: { test_path: file.relativePath },
+																	})
+																}
+															>
+																{t('workspace.run', 'Run')}
+															</Button>
+														)}
+													</div>
+												</TableCell>
+											</TableRow>
+										);
+									})}
+								</TableBody>
+							</Table>
+						</div>
 					)}
 				</CardContent>
 			</Card>

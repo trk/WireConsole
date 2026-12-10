@@ -53,6 +53,10 @@ export function BackupPanel({
 
 	const items: BackupItem[] = Array.isArray(backup.items) ? backup.items : [];
 	const safeDownloadBase = downloadBackupUrl ? sanitizeSameOriginUrl(downloadBackupUrl) : '';
+	const rawBackupDir = backup.directory ?? 'site/assets/backups/database/';
+	const compactBackupDir = rawBackupDir.endsWith('site/assets/backups/database/')
+		? 'site/assets/backups/database/'
+		: rawBackupDir;
 
 	return (
 		<div className="space-y-6">
@@ -63,13 +67,15 @@ export function BackupPanel({
 					hint={t('backup.storedInHint', 'Stored in site/assets/backups/database/')}
 					icon="server"
 				/>
-				<StatCard
-					label={t('backup.storageDirectory', 'Storage Directory')}
-					value={backup.writable ? t('backup.writable', 'Writable') : t('backup.readOnly', 'Read-Only')}
-					hint={backup.directory ?? 'site/assets/backups/database/'}
-					icon="folder"
-					tone={backup.writable ? 'success' : 'danger'}
-				/>
+				<div title={rawBackupDir}>
+					<StatCard
+						label={t('backup.storageDirectory', 'Storage Directory')}
+						value={backup.writable ? t('backup.writable', 'Writable') : t('backup.readOnly', 'Read-Only')}
+						hint={compactBackupDir}
+						icon="folder"
+						tone={backup.writable ? 'success' : 'danger'}
+					/>
+				</div>
 				<StatCard
 					label={t('backup.latestSnapshot', 'Latest Snapshot')}
 					value={items[0]?.sizeFormatted ?? '—'}
@@ -79,7 +85,7 @@ export function BackupPanel({
 			</div>
 
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="server" className="h-4 w-4 text-primary" />
@@ -87,7 +93,7 @@ export function BackupPanel({
 						</div>
 						<CardDescription>{t('backup.createDesc', 'Generate a full SQL dump via WireDatabaseBackup.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="backup-description">{t('backup.descriptionLabel', 'Snapshot Description (optional)')}</Label>
 							<Input
@@ -98,11 +104,10 @@ export function BackupPanel({
 							/>
 						</div>
 						<CliBox
-							wrap
 							command="php vendor/bin/wire db:backup"
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								icon="server"
 								disabled={!isSuperuser || busyAction !== null || !backup.writable}
@@ -124,7 +129,7 @@ export function BackupPanel({
 					</CardContent>
 				</Card>
 
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="adjustments-horizontal" className="h-4 w-4 text-primary" />
@@ -132,7 +137,7 @@ export function BackupPanel({
 						</div>
 						<CardDescription>{t('backup.retentionDescription', 'Purge aged SQL dumps and configure pre-restore safety snapshots.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="purge-days">{t('backup.purgeDaysLabel', 'Purge Backups Older Than (Days)')}</Label>
 							<div className="flex gap-2">
@@ -146,6 +151,7 @@ export function BackupPanel({
 								<Button
 									variant="destructive"
 									icon="trash"
+									className="shrink-0"
 									disabled={!isSuperuser || busyAction !== null || items.length === 0}
 									onClick={() =>
 										openConfirm({
@@ -171,7 +177,7 @@ export function BackupPanel({
 							label={t('backup.safetyRestoreSwitch', 'Automatically create a safety backup before restoring any SQL file')}
 						/>
 						<CliBox
-							wrap
+							className="mt-auto"
 							command={`php vendor/bin/wire backup:purge --days=${purgeDays || 30}`}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
@@ -192,22 +198,22 @@ export function BackupPanel({
 							description={t('backup.emptyDescription', 'Create your first database snapshot above.')}
 						/>
 					) : (
-						<Table>
+						<Table className="min-w-[760px] table-fixed">
 							<TableHeader>
 								<TableRow>
 									<TableHead>{t('backup.filenameHead', 'Filename')}</TableHead>
-									<TableHead>{t('backup.sizeHead', 'Size')}</TableHead>
-									<TableHead>{t('backup.createdAtHead', 'Created At')}</TableHead>
-									<TableHead className="text-right">{t('workspace.actionsHead', 'Actions')}</TableHead>
+									<TableHead className="w-24">{t('backup.sizeHead', 'Size')}</TableHead>
+									<TableHead className="w-44">{t('backup.createdAtHead', 'Created At')}</TableHead>
+									<TableHead className="w-80 text-right">{t('workspace.actionsHead', 'Actions')}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{items.map((item) => (
 									<TableRow key={item.name}>
-										<TableCell className="font-mono text-xs font-medium">{item.name}</TableCell>
-										<TableCell className="font-mono text-xs text-muted-foreground">{item.sizeFormatted}</TableCell>
-										<TableCell className="text-xs text-muted-foreground">{item.modifiedFormatted}</TableCell>
-										<TableCell className="text-right">
+										<TableCell className="truncate font-mono text-xs font-medium" title={item.name}>{item.name}</TableCell>
+										<TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">{item.sizeFormatted}</TableCell>
+										<TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">{item.modifiedFormatted}</TableCell>
+										<TableCell className="whitespace-nowrap text-right">
 											<div className="inline-flex items-center gap-1">
 												<Button
 													variant="ghost"

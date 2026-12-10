@@ -12,7 +12,6 @@ import {
 	EmptyState,
 	Input,
 	Label,
-	Select,
 	Table,
 	TableBody,
 	TableCell,
@@ -20,6 +19,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@pw/react/ui';
+import { ComboboxFieldControl } from '@pw/react/fields';
 import { useTranslations } from '@pw/react/hooks';
 import type { ActionHelperProps, LogChannelInfo, LogEntryItem, LogsPayload } from '../types';
 
@@ -90,7 +90,7 @@ export function LogsPanel({
 				<CardHeader className="pb-3">
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<div>
-							<div className="flex items-center gap-2">
+							<div className="flex flex-wrap items-center gap-2">
 								<DynamicIcon name="list-details" className="h-4 w-4 text-primary" />
 								<CardTitle>{t('logs.title', 'Log Channels & Audit Trail')}</CardTitle>
 							</div>
@@ -98,7 +98,7 @@ export function LogsPanel({
 								{t('logs.description', 'Inspect structured wire-console-audit entries and ProcessWire runtime logs.')}
 							</CardDescription>
 						</div>
-						<div className="flex items-center gap-2">
+						<div className="flex flex-wrap items-center gap-2">
 							<Button
 								variant="outline"
 								size="sm"
@@ -169,14 +169,17 @@ export function LogsPanel({
 						<div className="flex items-end gap-2">
 							<div className="flex-1 space-y-1.5">
 								<Label htmlFor="log-limit-select">{t('logs.limitLabel', 'Limit')}</Label>
-								<Select
+								<ComboboxFieldControl
 									id="log-limit-select"
+									name="log_limit"
+									controlType="combobox"
+									clearable={false}
 									value={limit}
-									onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLimit(e.target.value)}
+									onValueChange={(_name: string, nextVal: unknown) => setLimit(String(nextVal ?? '50'))}
 									options={limitOptions}
 								/>
 							</div>
-							<Button type="submit" variant="secondary" icon="search">
+							<Button type="submit" variant="secondary" icon="search" className="shrink-0">
 								{t('logs.filter', 'Filter')}
 							</Button>
 						</div>
@@ -199,21 +202,21 @@ export function LogsPanel({
 							description={t('logs.emptyDescription', { channel: selectedChannel }, 'No matching log entries in channel "{channel}".')}
 						/>
 					) : (
-						<Table className="min-w-[640px] table-fixed">
+						<Table className="min-w-[680px] table-fixed">
 							<TableHeader>
 								<TableRow>
-									<TableHead className="w-40">{t('logs.timestampHead', 'Timestamp')}</TableHead>
-									<TableHead className="w-44">{t('logs.userHead', 'User')}</TableHead>
+									<TableHead className="w-48 whitespace-nowrap">{t('logs.timestampHead', 'Timestamp')}</TableHead>
+									<TableHead className="w-40">{t('logs.userHead', 'User')}</TableHead>
 									<TableHead>{t('logs.messageHead', 'Event / Message')}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{entries.map((entry, idx) => (
 									<TableRow key={`${entry.date}-${idx}`}>
-										<TableCell className="truncate font-mono text-xs text-muted-foreground">
+										<TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
 											{entry.date}
 										</TableCell>
-										<TableCell className="truncate font-mono text-xs">
+										<TableCell className="truncate font-mono text-xs" title={entry.user || ''}>
 											{entry.user || '—'}
 										</TableCell>
 										<TableCell className="min-w-0 break-words text-xs">

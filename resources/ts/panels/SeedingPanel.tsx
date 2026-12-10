@@ -79,7 +79,7 @@ export function SeedingPanel({
 			</div>
 
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="plant" className="h-4 w-4 text-primary" />
@@ -87,7 +87,7 @@ export function SeedingPanel({
 						</div>
 						<CardDescription>{t('seeding.executeDescription', 'Run a specific seeder class or execute all discovered seeders.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="seeder-class">{t('seeding.targetSeederLabel', 'Target Seeder')}</Label>
 							<Combobox
@@ -100,7 +100,6 @@ export function SeedingPanel({
 							/>
 						</div>
 						<CliBox
-							wrap
 							command={
 								selectedSeeder === 'all'
 									? 'php vendor/bin/wire db:seed --force'
@@ -108,7 +107,7 @@ export function SeedingPanel({
 							}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								icon="player-play"
 								disabled={!isSuperuser || busyAction !== null || seeders.length === 0}
@@ -134,7 +133,7 @@ export function SeedingPanel({
 					</CardContent>
 				</Card>
 
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="plus" className="h-4 w-4 text-primary" />
@@ -142,7 +141,7 @@ export function SeedingPanel({
 						</div>
 						<CardDescription>{t('seeding.scaffoldDesc', 'Create a new seeder class in site/seeders/.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="make-seeder-name">{t('seeding.seederClassNameLabel', 'Seeder Class Name')}</Label>
 							<Input
@@ -153,11 +152,10 @@ export function SeedingPanel({
 							/>
 						</div>
 						<CliBox
-							wrap
 							command={`php vendor/bin/wire make:seeder ${newSeederName || 'ProductCatalogSeeder'}`}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								variant="secondary"
 								icon="plus"
@@ -198,20 +196,20 @@ export function SeedingPanel({
 							description={t('seeding.emptyDescription', 'Scaffold a Seeder class above to populate test or initial data.')}
 						/>
 					) : (
-						<Table>
+						<Table className="min-w-[660px] table-fixed">
 							<TableHeader>
 								<TableRow>
-									<TableHead>{t('seeding.seederNameHead', 'Seeder Name')}</TableHead>
+									<TableHead className="w-[30%]">{t('seeding.seederNameHead', 'Seeder Name')}</TableHead>
 									<TableHead>{t('seeding.fqcnHead', 'FQCN')}</TableHead>
-									<TableHead className="text-right">{t('workspace.actionsHead', 'Actions')}</TableHead>
+									<TableHead className="w-48 text-right">{t('workspace.actionsHead', 'Actions')}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{seeders.map((seeder) => (
 									<TableRow key={seeder.name}>
-										<TableCell className="font-mono text-xs font-medium">{seeder.name}</TableCell>
-										<TableCell className="font-mono text-xs text-muted-foreground">{seeder.class}</TableCell>
-										<TableCell className="text-right">
+										<TableCell className="truncate font-mono text-xs font-medium" title={seeder.name}>{seeder.name}</TableCell>
+										<TableCell className="truncate font-mono text-xs text-muted-foreground" title={seeder.class}>{seeder.class}</TableCell>
+										<TableCell className="whitespace-nowrap text-right">
 											<div className="inline-flex items-center gap-1">
 												<Button
 													variant="ghost"

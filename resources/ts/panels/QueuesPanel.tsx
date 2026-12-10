@@ -12,7 +12,6 @@ import {
 	EmptyState,
 	Input,
 	Label,
-	Select,
 	StatCard,
 	Table,
 	TableBody,
@@ -21,7 +20,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@pw/react/ui';
-import { SchemaField } from '@pw/react/fields';
+import { ComboboxFieldControl, SchemaField } from '@pw/react/fields';
 import { useTranslations } from '@pw/react/hooks';
 import type {
 	ActionHelperProps,
@@ -138,7 +137,7 @@ export function QueuesPanel({
 
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
 				{/* Work Queue Batch */}
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="player-play" className="h-4 w-4 text-primary" />
@@ -146,7 +145,7 @@ export function QueuesPanel({
 						</div>
 						<CardDescription>{t('queues.processBatchDesc', 'Run a bounded synchronous worker batch (queue:work --once).')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="work-queue-name">{t('queues.queueNameLabel', 'Queue Name')}</Label>
 							<Input
@@ -180,11 +179,10 @@ export function QueuesPanel({
 							</div>
 						</div>
 						<CliBox
-							wrap
 							command={`php vendor/bin/wire queue:work --queue=${workQueueName || 'default'} --once`}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								icon="player-play"
 								disabled={!isSuperuser || busyAction !== null || !queues.tablesExist}
@@ -215,7 +213,7 @@ export function QueuesPanel({
 				</Card>
 
 				{/* Dispatch Queue Job */}
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="send" className="h-4 w-4 text-primary" />
@@ -223,13 +221,15 @@ export function QueuesPanel({
 						</div>
 						<CardDescription>{t('queues.dispatchJobDesc', 'Push a discovered queue handler onto queue_jobs.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-3">
+					<CardContent className="flex flex-1 flex-col space-y-3">
 						<div className="space-y-1.5">
 							<Label htmlFor="dispatch-job-class">{t('queues.handlerClassLabel', 'Queue Handler Class')}</Label>
-							<Select
+							<ComboboxFieldControl
 								id="dispatch-job-class"
+								name="dispatch_job_class"
+								controlType="combobox"
 								value={dispatchClass}
-								onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setDispatchClass(e.target.value)}
+								onValueChange={(_name: string, nextVal: unknown) => setDispatchClass(String(nextVal ?? ''))}
 								options={dispatchOptions}
 							/>
 						</div>
@@ -267,7 +267,7 @@ export function QueuesPanel({
 							value={dispatchPayload}
 							onChange={(nextVal) => setDispatchPayload(typeof nextVal === 'string' ? nextVal : '')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								icon="send"
 								disabled={!isSuperuser || busyAction !== null || dispatchClass.trim() === ''}
@@ -299,7 +299,7 @@ export function QueuesPanel({
 				</Card>
 
 				{/* Scaffold & Maintenance */}
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="code" className="h-4 w-4 text-primary" />
@@ -307,7 +307,7 @@ export function QueuesPanel({
 						</div>
 						<CardDescription>{t('queues.scaffoldCleanupDesc', 'Create queue handlers in site/queue/ or purge queues.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="make-queue-name">{t('queues.newQueueClassLabel', 'New Queue Class Name')}</Label>
 							<div className="flex gap-2">
@@ -320,6 +320,7 @@ export function QueuesPanel({
 								<Button
 									variant="secondary"
 									icon="plus"
+									className="shrink-0"
 									disabled={!isSuperuser || busyAction !== null || newQueueName.trim() === ''}
 									onClick={() =>
 										openConfirm({
@@ -354,6 +355,7 @@ export function QueuesPanel({
 								<Button
 									variant="outline"
 									icon="trash"
+									className="shrink-0"
 									disabled={!isSuperuser || busyAction !== null || (queues.queuedCount ?? 0) === 0}
 									onClick={() =>
 										openConfirm({
@@ -376,7 +378,7 @@ export function QueuesPanel({
 							</div>
 						</div>
 
-						<div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+						<div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
 							<Button
 								variant="outline"
 								size="sm"
@@ -432,168 +434,181 @@ export function QueuesPanel({
 						</div>
 					</CardHeader>
 					<CardContent>
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead>{t('workspace.idHead', 'ID')}</TableHead>
-									<TableHead>{t('queues.queueShortLabel', 'Queue')}</TableHead>
-									<TableHead>{t('queues.handlerHead', 'Handler')}</TableHead>
-									<TableHead>{t('queues.exceptionHead', 'Exception')}</TableHead>
-									<TableHead>{t('queues.failedAtHead', 'Failed At')}</TableHead>
-									<TableHead className="text-right">{t('workspace.actionsHead', 'Actions')}</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{failedJobs.map((job) => (
-									<TableRow key={job.id}>
-										<TableCell className="font-mono text-xs">#{job.id}</TableCell>
-										<TableCell><Badge variant="outline">{job.queue}</Badge></TableCell>
-										<TableCell className="font-mono text-xs font-medium">{job.jobClass}</TableCell>
-										<TableCell className="max-w-md truncate font-mono text-xs text-destructive" title={job.exceptionFull}>
-											{job.exceptionPreview}
-										</TableCell>
-										<TableCell className="text-xs text-muted-foreground">{job.failedAt}</TableCell>
-										<TableCell className="text-right">
-											<div className="inline-flex items-center gap-1">
-												<Button
-													variant="ghost"
-													size="sm"
-													icon="rotate-2"
-													disabled={!isSuperuser || busyAction !== null}
-													onClick={() =>
-														openConfirm({
-															action: 'retryFailedJobs',
-															guardKey: 'queues_retry',
-															confirmWord: 'RETRY',
-															variant: 'warning',
-															title: t('queues.retryOneConfirmTitle', { id: job.id }, 'Retry Failed Job #{id}'),
-															description: t(
-																'queues.retryOneConfirmDesc',
-																{ id: job.id, handler: job.jobClass },
-																'Re-queue failed job #{id} ({handler}).'
-															),
-															payload: { retry_target: String(job.id) },
-														})
-													}
-												>
-													{t('workspace.retry', 'Retry')}
-												</Button>
-												<Button
-													variant="ghost"
-													size="sm"
-													icon="trash"
-													disabled={!isSuperuser || busyAction !== null}
-													onClick={() =>
-														openConfirm({
-															action: 'deleteFailedJob',
-															guardKey: 'queues_delete_one',
-															confirmWord: 'DELETE',
-															variant: 'danger',
-															title: t('queues.deleteOneConfirmTitle', { id: job.id }, 'Delete Failed Job #{id}'),
-															description: t('queues.deleteOneConfirmDesc', { id: job.id }, 'Delete failed job #{id} from failed_jobs.'),
-															payload: { delete_failed_id: job.id },
-														})
-													}
-												>
-													{t('workspace.delete', 'Delete')}
-												</Button>
-											</div>
-										</TableCell>
+						<div
+							className="max-h-[24rem] overflow-y-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							tabIndex={0}
+							role="region"
+							aria-label={t('queues.failedJobsCountTitle', { count: failedJobs.length }, 'Failed Jobs ({count})')}
+						>
+							<Table className="min-w-[780px] table-fixed">
+								<TableHeader>
+									<TableRow>
+										<TableHead className="w-20">{t('workspace.idHead', 'ID')}</TableHead>
+										<TableHead className="w-28">{t('queues.queueShortLabel', 'Queue')}</TableHead>
+										<TableHead className="w-44">{t('queues.handlerHead', 'Handler')}</TableHead>
+										<TableHead>{t('queues.exceptionHead', 'Exception')}</TableHead>
+										<TableHead className="w-44">{t('queues.failedAtHead', 'Failed At')}</TableHead>
+										<TableHead className="w-48 text-right">{t('workspace.actionsHead', 'Actions')}</TableHead>
 									</TableRow>
-								))}
-							</TableBody>
-						</Table>
+								</TableHeader>
+								<TableBody>
+									{failedJobs.map((job) => (
+										<TableRow key={job.id}>
+											<TableCell className="whitespace-nowrap font-mono text-xs">#{job.id}</TableCell>
+											<TableCell className="truncate"><Badge variant="outline">{job.queue}</Badge></TableCell>
+											<TableCell className="truncate font-mono text-xs font-medium" title={job.jobClass}>{job.jobClass}</TableCell>
+											<TableCell className="truncate font-mono text-xs text-destructive" title={job.exceptionFull}>
+												{job.exceptionPreview}
+											</TableCell>
+											<TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">{job.failedAt}</TableCell>
+											<TableCell className="whitespace-nowrap text-right">
+												<div className="inline-flex items-center gap-1">
+													<Button
+														variant="ghost"
+														size="sm"
+														icon="rotate-2"
+														disabled={!isSuperuser || busyAction !== null}
+														onClick={() =>
+															openConfirm({
+																action: 'retryFailedJobs',
+																guardKey: 'queues_retry',
+																confirmWord: 'RETRY',
+																variant: 'warning',
+																title: t('queues.retryOneConfirmTitle', { id: job.id }, 'Retry Failed Job #{id}'),
+																description: t(
+																	'queues.retryOneConfirmDesc',
+																	{ id: job.id, handler: job.jobClass },
+																	'Re-queue failed job #{id} ({handler}).'
+																),
+																payload: { retry_target: String(job.id) },
+															})
+														}
+													>
+														{t('workspace.retry', 'Retry')}
+													</Button>
+													<Button
+														variant="ghost"
+														size="sm"
+														icon="trash"
+														disabled={!isSuperuser || busyAction !== null}
+														onClick={() =>
+															openConfirm({
+																action: 'deleteFailedJob',
+																guardKey: 'queues_delete_one',
+																confirmWord: 'DELETE',
+																variant: 'danger',
+																title: t('queues.deleteOneConfirmTitle', { id: job.id }, 'Delete Failed Job #{id}'),
+																description: t('queues.deleteOneConfirmDesc', { id: job.id }, 'Delete failed job #{id} from failed_jobs.'),
+																payload: { delete_failed_id: job.id },
+															})
+														}
+													>
+														{t('workspace.delete', 'Delete')}
+													</Button>
+												</div>
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</div>
 					</CardContent>
 				</Card>
 			)}
 
-			{/* Pending Jobs & Discovered Handlers */}
-			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-				<Card>
-					<CardHeader className="pb-3">
-						<CardTitle>{t('queues.pendingJobsTitle', { count: pendingJobs.length }, 'Pending Queue Jobs ({count})')}</CardTitle>
-						<CardDescription>{t('queues.pendingJobsDesc', 'Active rows in queue_jobs')}</CardDescription>
-					</CardHeader>
-					<CardContent>
-						{pendingJobs.length === 0 ? (
-							<EmptyState
-								icon="circle-check"
-								title={t('queues.emptyQueueTitle', 'Queue is Empty')}
-								description={t('queues.emptyQueueDescription', 'No pending or delayed jobs waiting in queue_jobs.')}
-							/>
-						) : (
-							<Table className="min-w-[620px] table-fixed">
+			{/* Pending Jobs */}
+			<Card>
+				<CardHeader className="pb-3">
+					<CardTitle>{t('queues.pendingJobsTitle', { count: pendingJobs.length }, 'Pending Queue Jobs ({count})')}</CardTitle>
+					<CardDescription>{t('queues.pendingJobsDesc', 'Active rows in queue_jobs')}</CardDescription>
+				</CardHeader>
+				<CardContent>
+					{pendingJobs.length === 0 ? (
+						<EmptyState
+							icon="circle-check"
+							title={t('queues.emptyQueueTitle', 'Queue is Empty')}
+							description={t('queues.emptyQueueDescription', 'No pending or delayed jobs waiting in queue_jobs.')}
+						/>
+					) : (
+						<div
+							className="max-h-[26rem] overflow-y-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							tabIndex={0}
+							role="region"
+							aria-label={t('queues.pendingJobsTitle', { count: pendingJobs.length }, 'Pending Queue Jobs ({count})')}
+						>
+							<Table className="min-w-[740px] table-fixed">
 								<TableHeader>
 									<TableRow>
-										<TableHead className="w-16">{t('workspace.idHead', 'ID')}</TableHead>
-										<TableHead className="w-22">{t('queues.queueShortLabel', 'Queue')}</TableHead>
+										<TableHead className="w-24">{t('workspace.idHead', 'ID')}</TableHead>
+										<TableHead className="w-32">{t('queues.queueShortLabel', 'Queue')}</TableHead>
 										<TableHead>{t('queues.handlerHead', 'Handler')}</TableHead>
-										<TableHead className="w-30">{t('workspace.statusHead', 'Status')}</TableHead>
-										<TableHead className="w-34">{t('queues.availableAtHead', 'Available At')}</TableHead>
+										<TableHead className="w-40">{t('workspace.statusHead', 'Status')}</TableHead>
+										<TableHead className="w-44">{t('queues.availableAtHead', 'Available At')}</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
 									{pendingJobs.map((job) => (
 										<TableRow key={job.id}>
-											<TableCell className="truncate font-mono text-xs">#{job.id}</TableCell>
-											<TableCell className="truncate"><Badge variant="outline">{job.queue}</Badge></TableCell>
+											<TableCell className="whitespace-nowrap font-mono text-xs">#{job.id}</TableCell>
+											<TableCell className="whitespace-nowrap"><Badge variant="outline">{job.queue}</Badge></TableCell>
 											<TableCell className="truncate font-mono text-xs" title={job.jobClass}>{job.jobClass}</TableCell>
-											<TableCell className="truncate">
+											<TableCell className="whitespace-nowrap">
 												<Badge variant={job.status === 'ready' ? 'success' : 'warning'}>
 													{t('queues.jobStatusTries', { status: job.status, attempts: job.attempts }, '{status} (tries: {attempts})')}
 												</Badge>
 											</TableCell>
-											<TableCell className="truncate text-xs text-muted-foreground" title={job.availableAt}>{job.availableAt}</TableCell>
+											<TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground" title={job.availableAt}>{job.availableAt}</TableCell>
 										</TableRow>
 									))}
 								</TableBody>
 							</Table>
-						)}
-					</CardContent>
-				</Card>
+						</div>
+					)}
+				</CardContent>
+			</Card>
 
-				<Card>
-					<CardHeader className="pb-3">
-						<CardTitle>{t('queues.discoveredHandlersTitle', { count: discovered.length }, 'Discovered Queue Handlers ({count})')}</CardTitle>
-						<CardDescription>{t('queues.discoveredHandlersDesc', 'Classes discovered in site/queue/')}</CardDescription>
-					</CardHeader>
-					<CardContent>
-						{discovered.length === 0 ? (
-							<EmptyState
-								icon="code"
-								title={t('queues.noHandlersTitle', 'No Queue Handlers Discovered')}
-								description={t('queues.noHandlersDescription', 'Scaffold a Queue class above or run php vendor/bin/wire make:queue.')}
-							/>
-						) : (
-							<Table>
-								<TableHeader>
-									<TableRow>
-										<TableHead>{t('queues.handlerNameHead', 'Handler Name')}</TableHead>
-										<TableHead className="text-right">{t('workspace.inspectHead', 'Inspect')}</TableHead>
+			{/* Discovered Queue Handlers */}
+			<Card>
+				<CardHeader className="pb-3">
+					<CardTitle>{t('queues.discoveredHandlersTitle', { count: discovered.length }, 'Discovered Queue Handlers ({count})')}</CardTitle>
+					<CardDescription>{t('queues.discoveredHandlersDesc', 'Classes discovered in site/queue/')}</CardDescription>
+				</CardHeader>
+				<CardContent>
+					{discovered.length === 0 ? (
+						<EmptyState
+							icon="code"
+							title={t('queues.noHandlersTitle', 'No Queue Handlers Discovered')}
+							description={t('queues.noHandlersDescription', 'Scaffold a Queue class above or run php vendor/bin/wire make:queue.')}
+						/>
+					) : (
+						<Table className="min-w-[420px] table-fixed">
+							<TableHeader>
+								<TableRow>
+									<TableHead>{t('queues.handlerNameHead', 'Handler Name')}</TableHead>
+									<TableHead className="w-28 text-right">{t('workspace.inspectHead', 'Inspect')}</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								{discovered.map((item) => (
+									<TableRow key={item.name}>
+										<TableCell className="truncate font-mono text-xs font-medium" title={item.name}>{item.name}</TableCell>
+										<TableCell className="whitespace-nowrap text-right">
+											<Button
+												variant="ghost"
+												size="sm"
+												icon="eye"
+												onClick={() => inspectFile('queue', item.name)}
+											>
+												{t('workspace.source', 'Source')}
+											</Button>
+										</TableCell>
 									</TableRow>
-								</TableHeader>
-								<TableBody>
-									{discovered.map((item) => (
-										<TableRow key={item.name}>
-											<TableCell className="font-mono text-xs font-medium">{item.name}</TableCell>
-											<TableCell className="text-right">
-												<Button
-													variant="ghost"
-													size="sm"
-													icon="eye"
-													onClick={() => inspectFile('queue', item.name)}
-												>
-													{t('workspace.source', 'Source')}
-												</Button>
-											</TableCell>
-										</TableRow>
-									))}
-								</TableBody>
-							</Table>
-						)}
-					</CardContent>
-				</Card>
-			</div>
+								))}
+							</TableBody>
+						</Table>
+					)}
+				</CardContent>
+			</Card>
 		</div>
 	);
 }

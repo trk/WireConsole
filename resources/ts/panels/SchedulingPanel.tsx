@@ -85,7 +85,7 @@ export function SchedulingPanel({
 			</div>
 
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="clock" className="h-4 w-4 text-primary" />
@@ -93,7 +93,7 @@ export function SchedulingPanel({
 						</div>
 						<CardDescription>{t('scheduling.runDescription', 'Trigger due cron tasks or run a specific task class immediately.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="schedule-task">{t('scheduling.targetScopeLabel', 'Target Scope')}</Label>
 							<Combobox
@@ -106,11 +106,10 @@ export function SchedulingPanel({
 							/>
 						</div>
 						<CliBox
-							wrap
 							command="php vendor/bin/wire schedule:run"
 							label={t('scheduling.cliCronEntryLabel', 'CLI Cron Entry')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								icon="player-play"
 								disabled={!isSuperuser || busyAction !== null}
@@ -132,7 +131,7 @@ export function SchedulingPanel({
 					</CardContent>
 				</Card>
 
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="plus" className="h-4 w-4 text-primary" />
@@ -140,7 +139,7 @@ export function SchedulingPanel({
 						</div>
 						<CardDescription>{t('scheduling.scaffoldDesc', 'Create a new scheduled task class in site/schedule/.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="make-task-name">{t('scheduling.taskClassNameLabel', 'Task Class Name')}</Label>
 							<Input
@@ -151,11 +150,10 @@ export function SchedulingPanel({
 							/>
 						</div>
 						<CliBox
-							wrap
 							command={`php vendor/bin/wire make:task ${newTaskName || 'PruneExpiredSessionsTask'}`}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								variant="secondary"
 								icon="plus"
@@ -196,30 +194,30 @@ export function SchedulingPanel({
 							description={t('scheduling.emptyDescription', 'Scaffold a Task class above to automate recurring jobs.')}
 						/>
 					) : (
-						<Table>
+						<Table className="min-w-[780px] table-fixed">
 							<TableHeader>
 								<TableRow>
-									<TableHead>{t('scheduling.taskNameHead', 'Task Name')}</TableHead>
-									<TableHead>{t('scheduling.cronExpressionHead', 'Cron Expression')}</TableHead>
-									<TableHead>{t('workspace.statusHead', 'Status')}</TableHead>
-									<TableHead>{t('scheduling.nextRunHead', 'Next Run')}</TableHead>
+									<TableHead className="w-[26%]">{t('scheduling.taskNameHead', 'Task Name')}</TableHead>
+									<TableHead className="w-40">{t('scheduling.cronExpressionHead', 'Cron Expression')}</TableHead>
+									<TableHead className="w-28">{t('workspace.statusHead', 'Status')}</TableHead>
+									<TableHead className="w-44">{t('scheduling.nextRunHead', 'Next Run')}</TableHead>
 									<TableHead>{t('scheduling.lastTriggeredHead', 'Last Triggered')}</TableHead>
-									<TableHead className="text-right">{t('workspace.inspectHead', 'Inspect')}</TableHead>
+									<TableHead className="w-28 text-right">{t('workspace.inspectHead', 'Inspect')}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{tasks.map((task) => (
 									<TableRow key={task.name}>
-										<TableCell className="font-mono text-xs font-medium">{task.name}</TableCell>
-										<TableCell><Badge variant="outline" className="font-mono">{task.expression}</Badge></TableCell>
-										<TableCell>
+										<TableCell className="truncate font-mono text-xs font-medium" title={task.name}>{task.name}</TableCell>
+										<TableCell className="whitespace-nowrap"><Badge variant="outline" className="font-mono">{task.expression}</Badge></TableCell>
+										<TableCell className="whitespace-nowrap">
 											<Badge variant={task.isDue ? 'warning' : 'secondary'}>
 												{task.isDue ? t('scheduling.dueNowBadge', 'Due Now') : t('scheduling.scheduledBadge', 'Scheduled')}
 											</Badge>
 										</TableCell>
-										<TableCell className="font-mono text-xs text-muted-foreground">{task.nextRun}</TableCell>
-										<TableCell className="text-xs text-muted-foreground">{task.lastTriggered}</TableCell>
-										<TableCell className="text-right">
+										<TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">{task.nextRun}</TableCell>
+										<TableCell className="truncate text-xs text-muted-foreground" title={task.lastTriggered}>{task.lastTriggered}</TableCell>
+										<TableCell className="whitespace-nowrap text-right">
 											<Button
 												variant="ghost"
 												size="sm"

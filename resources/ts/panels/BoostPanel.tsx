@@ -13,7 +13,6 @@ import {
 	EmptyState,
 	Input,
 	Label,
-	Select,
 	StatCard,
 	Switch,
 	Table,
@@ -23,7 +22,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@pw/react/ui';
-import { SchemaField } from '@pw/react/fields';
+import { ComboboxFieldControl, SchemaField } from '@pw/react/fields';
 import { useTranslations } from '@pw/react/hooks';
 import type { ActionHelperProps, BoostModuleInfo, BoostPayload, McpToolInfo } from '../types';
 
@@ -67,6 +66,8 @@ export function BoostPanel({
 	const [mcpToolArgs, setMcpToolArgs] = useState('{}');
 	const [newModuleName, setNewModuleName] = useState('');
 	const [newModuleType, setNewModuleType] = useState('module');
+	const [skillsFilter, setSkillsFilter] = useState('');
+	const [toolsFilter, setToolsFilter] = useState('');
 
 	useEffect(() => {
 		setFeaturesTags(configFeaturesKey ? configFeaturesKey.split(',') : ['guidelines', 'skills', 'mcp']);
@@ -93,6 +94,20 @@ export function BoostPanel({
 	const installedSkills: string[] = Array.isArray(status.installedSkills) ? status.installedSkills : [];
 	const discoverableModules: BoostModuleInfo[] = Array.isArray(status.discoverableModules) ? status.discoverableModules : [];
 	const mcpTools: McpToolInfo[] = Array.isArray(mcp.tools) ? mcp.tools : [];
+	const normalizedSkillsFilter = skillsFilter.trim().toLowerCase();
+	const filteredSkills =
+		normalizedSkillsFilter === ''
+			? installedSkills
+			: installedSkills.filter((skill) => skill.toLowerCase().includes(normalizedSkillsFilter));
+	const normalizedToolsFilter = toolsFilter.trim().toLowerCase();
+	const filteredMcpTools =
+		normalizedToolsFilter === ''
+			? mcpTools
+			: mcpTools.filter(
+					(tool) =>
+						tool.name.toLowerCase().includes(normalizedToolsFilter) ||
+						tool.description.toLowerCase().includes(normalizedToolsFilter)
+				);
 	const readOnlyToolOptions = readOnlyTools.map((tool) => ({ value: tool, label: tool }));
 	const availableAgentSuggestions = (status.availableAgents ?? []).map((agent) => agent.name);
 	const moduleTypeOptions = [
@@ -154,9 +169,9 @@ export function BoostPanel({
 				/>
 			</div>
 
-			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 				{/* Sync & Configure Boost */}
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="sparkles" className="h-4 w-4 text-primary" />
@@ -164,7 +179,7 @@ export function BoostPanel({
 						</div>
 						<CardDescription>{t('boost.syncConfigureDesc', 'Regenerate AGENTS.md, skills, and schema map.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<Switch
 							id="boost-discover-switch"
 							checked={discoverNewModules}
@@ -233,7 +248,7 @@ export function BoostPanel({
 								value={modulesTags}
 								onChange={(nextVal) => setModulesTags(Array.isArray(nextVal) ? nextVal.map((item) => String(item)) : [])}
 							/>
-							<div className="flex justify-end">
+							<div className="mt-auto flex justify-end pt-2">
 								<Button
 									variant="secondary"
 									size="sm"
@@ -262,8 +277,9 @@ export function BoostPanel({
 					</CardContent>
 				</Card>
 
-				{/* Read-Only MCP Tool Tester */}
-				<Card>
+				<div className="flex flex-col gap-6">
+					{/* Read-Only MCP Tool Tester */}
+					<Card>
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="cpu" className="h-4 w-4 text-primary" />
@@ -274,10 +290,12 @@ export function BoostPanel({
 					<CardContent className="space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="mcp-tool-name">{t('boost.readOnlyToolLabel', 'Read-Only MCP Tool')}</Label>
-							<Select
+							<ComboboxFieldControl
 								id="mcp-tool-name"
+								name="mcp_tool_name"
+								controlType="combobox"
 								value={mcpToolName}
-								onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setMcpToolName(e.target.value)}
+								onValueChange={(_name: string, nextVal: unknown) => setMcpToolName(String(nextVal ?? ''))}
 								options={readOnlyToolOptions}
 							/>
 						</div>
@@ -296,7 +314,6 @@ export function BoostPanel({
 							onChange={(nextVal) => setMcpToolArgs(typeof nextVal === 'string' ? nextVal : '')}
 						/>
 						<CliBox
-							wrap
 							command="php vendor/bin/wire boost:mcp"
 							label={t('boost.mcpServerEntryLabel', 'MCP Server Entry')}
 						/>
@@ -410,6 +427,7 @@ export function BoostPanel({
 									<Button
 										variant="outline"
 										icon="plus"
+										className="shrink-0"
 										disabled={!isSuperuser || busyAction !== null || newModuleName.trim() === ''}
 										onClick={() =>
 											openConfirm({
@@ -437,6 +455,7 @@ export function BoostPanel({
 						</div>
 					</CardContent>
 				</Card>
+				</div>
 			</div>
 
 			{mcpResult && (
@@ -475,9 +494,16 @@ export function BoostPanel({
 							</div>
 						</div>
 					</CardHeader>
-					<CardContent>
+					<CardContent className="space-y-3">
+						<Input
+							id="boost-skills-filter"
+							placeholder={t('boost.filterSkillsPlaceholder', 'Filter skills...')}
+							aria-label={t('boost.filterSkillsPlaceholder', 'Filter skills...')}
+							value={skillsFilter}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSkillsFilter(e.target.value)}
+						/>
 						<div className="flex flex-wrap gap-1.5">
-							{installedSkills.map((skill) => (
+							{filteredSkills.map((skill) => (
 								<Button
 									key={skill}
 									variant="outline"
@@ -536,27 +562,34 @@ export function BoostPanel({
 							</div>
 						</div>
 					</CardHeader>
-					<CardContent>
+					<CardContent className="space-y-3">
+						<Input
+							id="boost-tools-filter"
+							placeholder={t('boost.filterToolsPlaceholder', 'Filter MCP tools...')}
+							aria-label={t('boost.filterToolsPlaceholder', 'Filter MCP tools...')}
+							value={toolsFilter}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) => setToolsFilter(e.target.value)}
+						/>
 						<div
-							className="max-h-72 overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+							className="max-h-[26rem] overflow-y-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 							tabIndex={0}
 							role="region"
-							aria-label={t('boost.mcpCatalogCount', { count: mcpTools.length }, 'MCP Tool Catalog ({count})')}
+							aria-label={t('boost.mcpCatalogCount', { count: filteredMcpTools.length }, 'MCP Tool Catalog ({count})')}
 						>
-							<Table className="min-w-[560px] table-fixed">
+							<Table className="w-full table-fixed">
 								<TableHeader>
 									<TableRow>
-										<TableHead className="w-44">{t('boost.toolNameHead', 'Tool Name')}</TableHead>
-										<TableHead className="w-26">{t('boost.modeHead', 'Mode')}</TableHead>
+										<TableHead className="w-[34%]">{t('boost.toolNameHead', 'Tool Name')}</TableHead>
+										<TableHead className="w-28">{t('boost.modeHead', 'Mode')}</TableHead>
 										<TableHead>{t('boost.descriptionHead', 'Description')}</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
-									{mcpTools.map((tool) => (
+									{filteredMcpTools.map((tool) => (
 										<TableRow key={tool.name}>
 											<TableCell className="truncate font-mono text-xs font-medium" title={tool.name}>{tool.name}</TableCell>
-											<TableCell>
-												<Badge variant={tool.isReadOnly ? 'success' : 'secondary'}>
+											<TableCell className="whitespace-nowrap">
+												<Badge variant={tool.isReadOnly ? 'success' : 'secondary'} className="whitespace-nowrap">
 													{tool.isReadOnly ? t('boost.readOnlyBadge', 'Read-Only') : t('boost.mutationBadge', 'Mutation')}
 												</Badge>
 											</TableCell>

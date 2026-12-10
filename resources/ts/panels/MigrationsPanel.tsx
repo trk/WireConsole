@@ -126,7 +126,7 @@ export function MigrationsPanel({
 
 			{/* Action Cards */}
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="database" className="h-4 w-4 text-primary" />
@@ -134,7 +134,7 @@ export function MigrationsPanel({
 						</div>
 						<CardDescription>{t('migrations.runAndRollbackDesc', 'Execute pending migrations or roll back recent batches.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						{!migrations.tableExists && (
 							<Alert variant="warning" className="flex flex-wrap items-center justify-between gap-3 p-3 text-xs">
 								<AlertDescription>
@@ -184,12 +184,11 @@ export function MigrationsPanel({
 						</div>
 
 						<CliBox
-							wrap
 							command={`php vendor/bin/wire migrate${Number(steps) > 0 ? ` --step=${Number(steps)}` : ''}`}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
 
-						<div className="flex flex-wrap items-center justify-end gap-2">
+						<div className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-2">
 							<Button
 								variant="outline"
 								icon="rotate-2"
@@ -229,7 +228,7 @@ export function MigrationsPanel({
 					</CardContent>
 				</Card>
 
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="refresh" className="h-4 w-4 text-primary" />
@@ -237,7 +236,7 @@ export function MigrationsPanel({
 						</div>
 						<CardDescription>{t('migrations.resetRefreshDesc', 'Full migration cycle controls with optional SQL safety snapshot.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<SchemaField
 							field={{
 								id: 'reset-mode',
@@ -263,11 +262,10 @@ export function MigrationsPanel({
 							label={t('migrations.safetyBackupSwitch', 'Create SQL safety backup before running')}
 						/>
 						<CliBox
-							wrap
 							command={`php vendor/bin/wire migrate:${resetMode}`}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								variant="destructive"
 								icon="refresh"
@@ -295,7 +293,7 @@ export function MigrationsPanel({
 					</CardContent>
 				</Card>
 
-				<Card>
+				<Card className="flex flex-col">
 					<CardHeader className="pb-3">
 						<div className="flex items-center gap-2">
 							<DynamicIcon name="plus" className="h-4 w-4 text-primary" />
@@ -303,7 +301,7 @@ export function MigrationsPanel({
 						</div>
 						<CardDescription>{t('migrations.scaffoldMigrationDesc', 'Create a new timestamped migration in site/migrations/.')}</CardDescription>
 					</CardHeader>
-					<CardContent className="space-y-4">
+					<CardContent className="flex flex-1 flex-col space-y-4">
 						<div className="space-y-1.5">
 							<Label htmlFor="make-migration-name">{t('migrations.migrationIdentifier', 'Migration Identifier')}</Label>
 							<Input
@@ -329,11 +327,10 @@ export function MigrationsPanel({
 							/>
 						</div>
 						<CliBox
-							wrap
 							command={`php vendor/bin/wire make:migration ${newMigrationName || 'create_product_fields'}${migrationType !== 'blank' ? ` --type=${migrationType}` : ''}`}
 							label={t('workspace.cliEquivalent', 'CLI Equivalent')}
 						/>
-						<div className="flex justify-end">
+						<div className="mt-auto flex justify-end pt-2">
 							<Button
 								variant="secondary"
 								icon="plus"
@@ -383,14 +380,14 @@ export function MigrationsPanel({
 							description={t('migrations.emptyDescription', 'Scaffold your first migration above or run php vendor/bin/wire make:migration.')}
 						/>
 					) : (
-						<Table>
+						<Table className="min-w-[700px] table-fixed">
 							<TableHeader>
 								<TableRow>
-									<TableHead>{t('migrations.nameHead', 'Migration Name')}</TableHead>
-									<TableHead>{t('workspace.statusHead', 'Status')}</TableHead>
-									<TableHead>{t('migrations.batchHead', 'Batch')}</TableHead>
-									<TableHead>{t('migrations.appliedAtHead', 'Applied At')}</TableHead>
-									<TableHead className="text-right">{t('workspace.inspectHead', 'Inspect')}</TableHead>
+									<TableHead className="w-[38%]">{t('migrations.nameHead', 'Migration Name')}</TableHead>
+									<TableHead className="w-28">{t('workspace.statusHead', 'Status')}</TableHead>
+									<TableHead className="w-20">{t('migrations.batchHead', 'Batch')}</TableHead>
+									<TableHead className="w-44">{t('migrations.appliedAtHead', 'Applied At')}</TableHead>
+									<TableHead className="w-28 text-right">{t('workspace.inspectHead', 'Inspect')}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
@@ -399,8 +396,8 @@ export function MigrationsPanel({
 									const isMissing = item.status === 'Missing';
 									return (
 										<TableRow key={item.name}>
-											<TableCell className="font-mono text-xs font-medium">{item.name}</TableCell>
-											<TableCell>
+											<TableCell className="truncate font-mono text-xs font-medium" title={item.name}>{item.name}</TableCell>
+											<TableCell className="whitespace-nowrap">
 												<Badge variant={isRan ? 'success' : isMissing ? 'danger' : 'warning'}>
 													{isRan
 														? t('migrations.ranBadge', 'Ran')
@@ -409,13 +406,13 @@ export function MigrationsPanel({
 															: t('migrations.pendingBadge', 'Pending')}
 												</Badge>
 											</TableCell>
-											<TableCell className="font-mono text-xs text-muted-foreground">
+											<TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
 												{item.batch ? `#${item.batch}` : '—'}
 											</TableCell>
-											<TableCell className="text-xs text-muted-foreground">
+											<TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
 												{item.migrated_at ?? '—'}
 											</TableCell>
-											<TableCell className="text-right">
+											<TableCell className="whitespace-nowrap text-right">
 												<Button
 													variant="ghost"
 													size="sm"
