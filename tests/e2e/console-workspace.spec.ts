@@ -641,6 +641,44 @@ test.describe('WireConsole Admin Workspace, Operations & RBAC (ProcessWireConsol
 		expect(logsHeaderBox).not.toBeNull();
 		expect(Math.abs((logsHeaderBox?.height ?? 0) - (baseHeaderBox?.height ?? 0))).toBeLessThanOrEqual(4);
 
+		// Verify desktop 1440px table non-clipping and live client-side filters across Testing, Queues, and Boost
+		await clickNavTab(page, 'Testing');
+		await expect(page).toHaveURL(/\/wire-console\/testing\//);
+		await expect(page.locator('#testing-files-search')).toBeVisible();
+		const testingTableFits = await page.locator('[data-console-panel] table').first().evaluate((table) => {
+			const parent = table.parentElement;
+			return !parent || table.getBoundingClientRect().width <= parent.getBoundingClientRect().width + 2;
+		});
+		expect(testingTableFits, 'Testing discovered files table must fit 1440px desktop without clipping Actions').toBe(true);
+		await page.getByRole('button', { name: /^Playwright \(\d+\)$/ }).click();
+		await page.locator('#testing-files-search').fill('console-workspace.spec.ts');
+		await expect(page.locator('[data-console-panel] tbody tr')).toHaveCount(1);
+		await expect(page.locator('[data-console-panel] tbody tr').first().getByRole('button', { name: 'Run' })).toBeVisible();
+
+		await clickNavTab(page, 'Queues');
+		await expect(page).toHaveURL(/\/wire-console\/queues\//);
+		const queuesTablesFit = await page.locator('[data-console-panel] table').evaluateAll((tables) =>
+			tables.every((table) => {
+				const parent = table.parentElement;
+				return !parent || table.getBoundingClientRect().width <= parent.getBoundingClientRect().width + 2;
+			}),
+		);
+		expect(queuesTablesFit, 'Queues tables must fit 1440px desktop without horizontal clipping').toBe(true);
+
+		await clickNavTab(page, 'Boost & AI');
+		await expect(page).toHaveURL(/\/wire-console\/boost\//);
+		await expect(page.locator('#boost-skills-filter')).toBeVisible();
+		await expect(page.locator('#boost-tools-filter')).toBeVisible();
+		const boostTableFits = await page.locator('[data-console-panel] table').first().evaluate((table) => {
+			const parent = table.parentElement;
+			return !parent || table.getBoundingClientRect().width <= parent.getBoundingClientRect().width + 2;
+		});
+		expect(boostTableFits, 'Boost MCP Tool Catalog table must fit 1440px desktop without horizontal clipping').toBe(true);
+		await page.locator('#boost-skills-filter').fill('pw-wire-console');
+		await expect(page.getByRole('button', { name: 'pw-wire-console' })).toBeVisible();
+		await page.locator('#boost-tools-filter').fill('pw_schema_read');
+		await expect(page.locator('[data-console-panel] tbody tr')).toHaveCount(1);
+
 		// Responsive overflow check across 820px, 680px, 390px + mobile drawer in sidebar mode
 		await page.goto(getAdminUrl('setup/wire-console/'), { waitUntil: 'networkidle' });
 		for (const vp of [

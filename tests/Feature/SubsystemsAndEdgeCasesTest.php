@@ -167,7 +167,7 @@ test('granular non-superuser role sees only permitted tabs and payload slices wh
 			->and($runtime->searchCommandPalette('migrations', '/', 5))->toBe([]);
 
 		// Command Palette search must only return sections and artifacts permitted for this role
-		$validBaseUrl = '/processwire/setup/wire-console/';
+		$validBaseUrl = rtrim((string) $module->wire()->config->urls->admin, '/') . '/setup/wire-console/';
 		$migResults = $runtime->searchCommandPalette('migrations', $validBaseUrl);
 		$migSearchIds = array_column($migResults, 'id');
 		expect($migSearchIds)->toContain('console-tab-migrations')

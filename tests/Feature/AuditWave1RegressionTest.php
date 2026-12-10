@@ -7,8 +7,9 @@ namespace ProcessWire;
 test('P2-3 & P2-4: ConsoleRuntime navSections strip /action/ and emit plain text without HTML entities', function (): void {
 	$runtime = wcTestModule()->runtime();
 
+	$adminBase = rtrim((string) wire()->config->urls->admin, '/');
 	$payload = $runtime->buildWorkspacePayload('overview', [
-		'actionUrl' => '/processwire/setup/wire-console/action/',
+		'actionUrl' => $adminBase . '/setup/wire-console/action/',
 	]);
 
 	$sections = is_array($payload['navSections'] ?? null) ? $payload['navSections'] : [];
