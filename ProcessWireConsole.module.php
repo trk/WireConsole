@@ -1002,6 +1002,7 @@ class ProcessWireConsole extends ProcessReact
 				'testSuitesBreakdown' => $this->_('{pest} Pest • {e2e} E2E'),
 				'runnersStatusSummary' => $this->_('Pest: {pest} • E2E: {e2e}'),
 				'securityAuditCard' => $this->_('Security & Audit'),
+				'securityAuditActive' => $this->_('Active'),
 				'rbacRateLimitLabel' => $this->_('RBAC + Rate Limit'),
 				'runtimeVersionsTitle' => $this->_('Runtime Stack Versions'),
 				'runtimeVersionsDescription' => $this->_('Active environment version matrix'),
@@ -1312,6 +1313,9 @@ class ProcessWireConsole extends ProcessReact
 				'noOutput' => $this->_('(no output)'),
 				'discoveredFilesCount' => $this->_('Discovered Test & E2E Files ({count})'),
 				'discoveredFilesDesc' => $this->_('All *Test.php and *.spec.ts files across project, site, and active modules'),
+				'filterFilesPlaceholder' => $this->_('Filter by test name, suite, or path...'),
+				'allRunnersFilter' => $this->_('All ({count})'),
+				'noMatchingFiles' => $this->_('No test files match your current filter.'),
 				'testNameHead' => $this->_('Test Name'),
 				'runnerHead' => $this->_('Runner'),
 				'pestBadge' => $this->_('Pest'),
@@ -1378,6 +1382,8 @@ class ProcessWireConsole extends ProcessReact
 				'scaffoldModulePlaceholder' => $this->_('e.g. ProcessCustomDashboard'),
 				'scaffoldModuleConfirmDesc' => $this->_('Create {type} module at site/modules/{name}/{name}.module.php.'),
 				'mcpResponseTitle' => $this->_('MCP JSON-RPC Response ({tool})'),
+				'filterSkillsPlaceholder' => $this->_('Filter skills...'),
+				'filterToolsPlaceholder' => $this->_('Filter MCP tools...'),
 				'installedSkillsCount' => $this->_('Installed Skills ({count})'),
 				'installedSkillsDesc' => $this->_('Select any skill to inspect its SKILL.md playbook'),
 				'mcpCatalogCount' => $this->_('MCP Tool Catalog ({count})'),
@@ -1479,6 +1485,7 @@ class ProcessWireConsole extends ProcessReact
 
 		$this->wire()->log->delete(ConsoleRuntime::LOG_CHANNEL);
 		$this->wire()->cache->delete('wire-console*');
+		$this->wire()->session->removeAllFor('ProcessWireConsole');
 
 		$permissions = $this->wire()->permissions;
 		$sanitizer = $this->wire()->sanitizer;
@@ -1493,7 +1500,7 @@ class ProcessWireConsole extends ProcessReact
 			}
 
 			$safePermName = $sanitizer->selectorValue($cleanName);
-			foreach ($permissions->find("name={$safePermName}, include=all") as $perm) {
+			foreach ($permissions->find("name={$safePermName}, include=all, limit=10") as $perm) {
 				if ($perm && $perm->id && (string) $perm->name === $cleanName) {
 					try {
 						$permissions->delete($perm);

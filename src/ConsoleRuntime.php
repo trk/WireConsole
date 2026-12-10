@@ -910,13 +910,6 @@ class ConsoleRuntime extends Wire
 	}
 
 	/**
-	 * Build the complete structured payload for the WireConsole Inertia React workspace.
-	 *
-	 * @param string $activeTab
-	 * @param array<string, mixed> $options
-	 * @return array<string, mixed>
-	 */
-	/**
 	 * Evaluate translations without ProcessWire's HTML entity encoding so React/JSON responses never emit `&quot;` / `&gt;`.
 	 *
 	 * @param string $text
@@ -1194,6 +1187,9 @@ class ConsoleRuntime extends Wire
 	 */
 	public function audit(string $action, string $status, array $context = []): void
 	{
+		if ($this->isDemoMode()) {
+			return;
+		}
 		try {
 			$user = $this->wire()->user;
 			$payload = [

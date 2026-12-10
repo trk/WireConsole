@@ -186,6 +186,13 @@ trait InteractsWithSystemAndLogs
 	 */
 	public function enableMaintenanceMode(?string $secret = null, ?int $retry = null, int $status = 503, ?string $redirect = null): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$file = $this->getMaintenanceFilePath();
 		if (is_link($file)) {
 			return [
@@ -243,6 +250,13 @@ trait InteractsWithSystemAndLogs
 	 */
 	public function disableMaintenanceMode(): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$file = $this->getMaintenanceFilePath();
 		if (!file_exists($file) && !is_link($file)) {
 			return [
@@ -274,6 +288,14 @@ trait InteractsWithSystemAndLogs
 	 */
 	public function clearSystemCaches(string $mode = 'all'): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'cleared' => [],
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$resolvedMode = strtolower(trim($mode));
 		if (!in_array($resolvedMode, ['all', 'core', 'wire', 'modules'], true)) {
 			$resolvedMode = 'all';
@@ -508,6 +530,13 @@ trait InteractsWithSystemAndLogs
 	 */
 	public function clearLogChannel(string $channelName): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$logsDir = (string) $this->wire()->config->paths->logs;
 		if ($logsDir === '') {
 			return [
@@ -555,6 +584,14 @@ trait InteractsWithSystemAndLogs
 	 */
 	public function clearAllLogChannels(): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'clearedCount' => 0,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$logsDir = (string) $this->wire()->config->paths->logs;
 		if ($logsDir === '' || !is_dir($logsDir)) {
 			return [

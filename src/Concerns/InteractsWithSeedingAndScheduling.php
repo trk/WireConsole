@@ -62,6 +62,15 @@ trait InteractsWithSeedingAndScheduling
 	 */
 	public function runSeeders(string $seederNameOrAll): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'executed' => [],
+				'details' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		if ($this->createDiscoverer() === null) {
 			return [
 				'ok' => false,
@@ -250,6 +259,16 @@ trait InteractsWithSeedingAndScheduling
 	 */
 	public function runScheduledTasks(string $taskNameOrDue = 'due'): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'executed' => [],
+				'errors' => [],
+				'details' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		if ($this->createDiscoverer() === null) {
 			return [
 				'ok' => false,

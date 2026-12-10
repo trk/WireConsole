@@ -47,6 +47,13 @@ trait InteractsWithQueues
 	 */
 	public function installQueueTables(): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$manager = $this->createQueueManager();
 		if ($manager === null) {
 			return [
@@ -310,6 +317,14 @@ trait InteractsWithQueues
 	 */
 	public function purgePendingJobs(string $queueName = 'all'): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'purgedCount' => 0,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$manager = $this->createQueueManager();
 		$db = $this->wire()->database;
 		if ($manager === null || !$this->queueTablesExist()) {
@@ -376,6 +391,14 @@ trait InteractsWithQueues
 	 */
 	public function retryFailedJobs(string $idOrAll): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'retriedCount' => 0,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$manager = $this->createQueueManager();
 		if ($manager === null) {
 			return [
@@ -434,6 +457,14 @@ trait InteractsWithQueues
 	 */
 	public function clearFailedJobs(): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'clearedCount' => 0,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$manager = $this->createQueueManager();
 		if ($manager === null) {
 			return [
@@ -470,6 +501,14 @@ trait InteractsWithQueues
 	 */
 	public function deleteFailedJob(int $jobId): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'deleted' => false,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		if ($jobId <= 0) {
 			return [
 				'ok' => false,
@@ -519,6 +558,18 @@ trait InteractsWithQueues
 	 */
 	public function workQueueBatch(string $queueName = 'default', int $maxJobs = 5, int $maxTries = 3): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'processed' => 0,
+				'failed' => 0,
+				'jobs' => [],
+				'errors' => [],
+				'details' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		if (!$this->isConsolePackageAvailable()) {
 			return [
 				'ok' => false,
@@ -637,6 +688,14 @@ trait InteractsWithQueues
 	 */
 	public function dispatchQueueJob(string $className, string $rawJsonPayload = '{}', string $queueName = 'default', int $delaySeconds = 0): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'jobId' => 0,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$manager = $this->createQueueManager();
 		if ($manager === null) {
 			return [

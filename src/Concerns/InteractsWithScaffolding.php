@@ -35,6 +35,15 @@ trait InteractsWithScaffolding
 	 */
 	public function scaffoldComponentFile(string $kind, string $rawName, array $options = []): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'file' => null,
+				'path' => null,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$name = trim($rawName);
 
 		if ($kind === 'migration') {

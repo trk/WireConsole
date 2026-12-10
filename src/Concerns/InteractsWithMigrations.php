@@ -92,6 +92,14 @@ trait InteractsWithMigrations
 	 */
 	public function installMigrationsTable(): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'created' => false,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$migrator = $this->createMigrator();
 		if ($migrator === null) {
 			return [
@@ -246,6 +254,16 @@ trait InteractsWithMigrations
 	 */
 	public function runMigrations(int $steps = 0): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'migrated' => [],
+				'errors' => [],
+				'details' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$migrator = $this->createMigrator();
 		if ($migrator === null) {
 			return [
@@ -318,6 +336,16 @@ trait InteractsWithMigrations
 	 */
 	public function rollbackMigrations(int $steps = 0): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'rolledBack' => [],
+				'errors' => [],
+				'details' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$migrator = $this->createMigrator();
 		if ($migrator === null) {
 			return [
@@ -394,6 +422,18 @@ trait InteractsWithMigrations
 	 */
 	public function resetMigrations(string $mode = 'reset', bool $createSafetyBackup = false): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'rolledBack' => [],
+				'migrated' => [],
+				'errors' => [],
+				'preBackupFile' => null,
+				'details' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$migrator = $this->createMigrator();
 		if ($migrator === null) {
 			return [

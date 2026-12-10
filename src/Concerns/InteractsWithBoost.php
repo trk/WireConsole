@@ -498,6 +498,15 @@ trait InteractsWithBoost
 	 */
 	public function syncBoost(bool $discoverNewModules = true): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'modules' => [],
+				'agents' => [],
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$manager = $this->createBoostManager();
 		if ($manager === null) {
 			return [
@@ -583,6 +592,16 @@ trait InteractsWithBoost
 	 */
 	public function configureBoost(array $features, array $modules, array $agentNames): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'features' => [],
+				'modules' => [],
+				'agents' => [],
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$manager = $this->createBoostManager();
 		if ($manager === null) {
 			return [
@@ -665,6 +684,18 @@ trait InteractsWithBoost
 	 */
 	public function installRemoteBoostSkills(string $repoInput, bool $forceOverwrite = false): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'repo' => '',
+				'installed' => [],
+				'skipped' => [],
+				'blocked' => [],
+				'details' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		if (!$this->isBoostPackageAvailable()) {
 			return [
 				'ok' => false,

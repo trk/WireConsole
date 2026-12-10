@@ -489,6 +489,16 @@ trait InteractsWithTesting
 	 */
 	public function runTests(string $rawArgs = '', int $timeoutSeconds = 60): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'exitCode' => 1,
+				'output' => '',
+				'command' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$validated = $this->sanitizeTestArgs($rawArgs);
 		if (!$validated['ok']) {
 			return [
@@ -575,6 +585,16 @@ trait InteractsWithTesting
 	 */
 	public function runE2eTests(string $rawArgs = '', int $timeoutSeconds = 120): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'exitCode' => 1,
+				'output' => '',
+				'command' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$validated = $this->sanitizeE2eArgs($rawArgs);
 		if (!$validated['ok']) {
 			return [
@@ -623,7 +643,15 @@ trait InteractsWithTesting
 		$existingAdminUrl = getenv('PW_ADMIN_URL');
 		if (!is_string($existingAdminUrl) || trim($existingAdminUrl) === '') {
 			$rawAdminUrl = trim((string) $config->urls->admin, '/');
-			$extraEnv['PW_ADMIN_URL'] = $rawAdminUrl !== '' ? '/' . $rawAdminUrl . '/' : '/processwire/';
+			if ($rawAdminUrl === '') {
+				$adminPage = $this->wire()->pages->get((int) $config->adminRootPageID);
+				if ($adminPage->id) {
+					$rawAdminUrl = trim((string) $adminPage->url, '/');
+				}
+			}
+			if ($rawAdminUrl !== '') {
+				$extraEnv['PW_ADMIN_URL'] = '/' . $rawAdminUrl . '/';
+			}
 		}
 
 		return $this->executeWireCliSubprocess($subcommandArgs, $displayCmd, $timeoutSeconds, $extraEnv);
@@ -636,6 +664,16 @@ trait InteractsWithTesting
 	 */
 	public function initPlaywrightE2e(): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'created' => [],
+				'skipped' => [],
+				'details' => '',
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$result = $this->runConsoleCommandInProcess(TestE2eCommand::class, [
 			'--init' => true,
 		]);

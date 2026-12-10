@@ -23,7 +23,7 @@ trait InteractsWithBackups
 		}
 		$backupDir = rtrim(str_replace('\\', '/', $assetsPath), '/') . '/backups/database/';
 
-		if (!is_dir($backupDir)) {
+		if (!is_dir($backupDir) && !$this->isDemoMode()) {
 			$this->wire()->files->mkdir($backupDir, true);
 		}
 
@@ -129,6 +129,14 @@ trait InteractsWithBackups
 	 */
 	public function createBackup(?string $description = null): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'file' => null,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$backup = $this->createBackupManager();
 		$pdo = $this->wire()->database->pdo();
 		$unbufferedToggled = false;
@@ -194,6 +202,14 @@ trait InteractsWithBackups
 	 */
 	public function purgeBackups(int $olderThanDays): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'deletedCount' => 0,
+				'message' => 'This action is disabled in demo mode.',
+			];
+		}
+
 		$days = max(1, $olderThanDays);
 		$dir = $this->getBackupDirectory();
 		$files = is_dir($dir) ? glob($dir . '*.sql') : [];
@@ -237,6 +253,15 @@ trait InteractsWithBackups
 	 */
 	public function restoreBackup(string $fileName, bool $createSafetyBackup = true): array
 	{
+		if ($this->isDemoMode()) {
+			return [
+				'ok' => false,
+				'preBackupFile' => null,
+				'message' => 'This action is disabled in demo mode.',
+				'details' => '',
+			];
+		}
+
 		$resolvedPath = $this->resolveBackupFilePath($fileName);
 		if ($resolvedPath === null) {
 			return [
