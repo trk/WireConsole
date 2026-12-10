@@ -321,13 +321,13 @@ test('accessibility & routing contracts hold across TSX panels and Workspace she
 	);
 });
 
-test('panels use canonical React controls (SchemaField + Combobox) while preserving E2E native Selects', () => {
+test('panels use canonical React controls (SchemaField + Combobox / ComboboxFieldControl)', () => {
 	const readPanel = (name: string): string =>
 		fs.readFileSync(path.join(panelsRoot, `${name}.tsx`), 'utf8');
 
 	const overview = readPanel('OverviewPanel');
 	assert.ok(overview.includes("id: 'maintenance-secret'") && overview.includes('isSecret: true'), 'OverviewPanel must use secret SchemaField for #maintenance-secret');
-	assert.ok(overview.includes('<Select') && overview.includes('id="cache-clear-mode"'), 'OverviewPanel must keep native Select on #cache-clear-mode');
+	assert.ok(overview.includes('<ComboboxFieldControl') && overview.includes('id="cache-clear-mode"'), 'OverviewPanel must use ComboboxFieldControl on #cache-clear-mode');
 
 	const migrations = readPanel('MigrationsPanel');
 	assert.ok(migrations.includes("id: 'reset-mode'") && migrations.includes("type: 'segmented'"), 'MigrationsPanel must use segmented SchemaField for #reset-mode');
@@ -335,7 +335,7 @@ test('panels use canonical React controls (SchemaField + Combobox) while preserv
 
 	const queues = readPanel('QueuesPanel');
 	assert.ok(queues.includes("id: 'dispatch-job-payload'") && queues.includes("editorMode: 'json'"), 'QueuesPanel must use JSON-mode textarea SchemaField for #dispatch-job-payload');
-	assert.ok(queues.includes('<Select') && queues.includes('id="dispatch-job-class"'), 'QueuesPanel must keep native Select on #dispatch-job-class');
+	assert.ok(queues.includes('<ComboboxFieldControl') && queues.includes('id="dispatch-job-class"'), 'QueuesPanel must use ComboboxFieldControl on #dispatch-job-class');
 
 	const seeding = readPanel('SeedingPanel');
 	assert.ok(seeding.includes('<Combobox') && seeding.includes('id="seeder-class"'), 'SeedingPanel must use Combobox for #seeder-class');
@@ -353,7 +353,7 @@ test('panels use canonical React controls (SchemaField + Combobox) while preserv
 	assert.ok(boost.includes("id: 'boost-modules'") && boost.includes("type: 'tags'"), 'BoostPanel must use tags SchemaField for #boost-modules');
 	assert.ok(boost.includes("id: 'mcp-tool-args'") && boost.includes("editorMode: 'json'"), 'BoostPanel must use JSON-mode textarea SchemaField for #mcp-tool-args');
 	assert.ok(boost.includes("id: 'make-module-type'") && boost.includes("type: 'segmented'"), 'BoostPanel must use segmented SchemaField for #make-module-type');
-	assert.ok(boost.includes('<Select') && boost.includes('id="mcp-tool-name"'), 'BoostPanel must keep native Select on #mcp-tool-name');
+	assert.ok(boost.includes('<ComboboxFieldControl') && boost.includes('id="mcp-tool-name"'), 'BoostPanel must use ComboboxFieldControl on #mcp-tool-name');
 
 	const logs = readPanel('LogsPanel');
 	assert.ok(logs.includes('<Combobox') && logs.includes('id="log-channel-select"'), 'LogsPanel must use Combobox for #log-channel-select');

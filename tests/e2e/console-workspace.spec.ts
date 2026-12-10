@@ -102,6 +102,15 @@ async function confirmAndExecuteModal(page: Page): Promise<void> {
 	await expect(dialog).toHaveCount(0);
 }
 
+async function selectComboboxOption(page: Page, selector: string, optionLabel: string | RegExp): Promise<void> {
+	const input = page.locator(selector);
+	await expect(input).toBeVisible();
+	await input.click();
+	const option = page.getByRole('option', { name: optionLabel }).first();
+	await expect(option).toBeVisible();
+	await option.click();
+}
+
 test.describe('WireConsole Admin Workspace, Operations & RBAC (ProcessWireConsole)', () => {
 	let restrictedCookies: Cookie[] = [];
 	let resolvedBaseUrl = '';
@@ -345,7 +354,7 @@ test.describe('WireConsole Admin Workspace, Operations & RBAC (ProcessWireConsol
 		await page.goto(getAdminUrl('setup/wire-console/'), { waitUntil: 'networkidle' });
 
 		// 1. Test ConfirmDialog Cancel + Confirm flow on WireCache flush
-		await page.locator('#cache-clear-mode').selectOption('wire');
+		await selectComboboxOption(page, '#cache-clear-mode', /WireCache Database Entries Only/i);
 		await page.getByRole('button', { name: 'Flush Selected Caches' }).click();
 
 		const dialog = page.getByRole('dialog');
@@ -421,7 +430,7 @@ test.describe('WireConsole Admin Workspace, Operations & RBAC (ProcessWireConsol
 		await expect(sheet).toHaveCount(0);
 
 		// 2. Run read-only MCP tool pw_module_list in-process
-		await page.locator('#mcp-tool-name').selectOption('pw_module_list');
+		await selectComboboxOption(page, '#mcp-tool-name', /pw_module_list/);
 		await page.locator('#mcp-tool-args').fill('{}');
 		await page.getByRole('button', { name: 'Run MCP Tool' }).click();
 		await confirmAndExecuteModal(page);
@@ -482,7 +491,7 @@ test.describe('WireConsole Admin Workspace, Operations & RBAC (ProcessWireConsol
 		`);
 
 		// 2. Dispatch job onto isolated queue wc_pw_e2e
-		await page.locator('#dispatch-job-class').selectOption(E2E_QUEUE_CLASS);
+		await selectComboboxOption(page, '#dispatch-job-class', E2E_QUEUE_CLASS);
 		await page.locator('#dispatch-job-queue').fill(E2E_QUEUE_NAME);
 		await page.locator('#dispatch-job-payload').fill('{"token":"pw-e2e-worker-verified"}');
 		await page.getByRole('button', { name: 'Dispatch Job' }).click();
@@ -650,7 +659,7 @@ test.describe('WireConsole Admin Workspace, Operations & RBAC (ProcessWireConsol
 			return !parent || table.getBoundingClientRect().width <= parent.getBoundingClientRect().width + 2;
 		});
 		expect(testingTableFits, 'Testing discovered files table must fit 1440px desktop without clipping Actions').toBe(true);
-		await page.getByRole('button', { name: /^Playwright \(\d+\)$/ }).click();
+		await page.locator('[data-console-panel]').getByText(/^Playwright \(\d+\)$/).first().click();
 		await page.locator('#testing-files-search').fill('console-workspace.spec.ts');
 		await expect(page.locator('[data-console-panel] tbody tr')).toHaveCount(1);
 		await expect(page.locator('[data-console-panel] tbody tr').first().getByRole('button', { name: 'Run' })).toBeVisible();
