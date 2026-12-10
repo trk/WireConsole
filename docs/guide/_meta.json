@@ -1,7 +1,7 @@
 {
   "slug": "wire-console",
   "title": "WireConsole",
-  "version": "2.2.1",
+  "version": "2.2.3",
   "icon": "seti:shell",
   "qualityGate": "v2",
   "sidebar": [
