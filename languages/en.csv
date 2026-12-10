@@ -108,6 +108,7 @@ Unknown,Unknown,,site/modules/WireConsole/ProcessWireConsole.module.php,88183b94
 "{pest} Pest • {e2e} E2E","{pest} Pest • {e2e} E2E",,site/modules/WireConsole/ProcessWireConsole.module.php,27edb3fb21b89684bce3bd5b019914ac
 "Pest: {pest} • E2E: {e2e}","Pest: {pest} • E2E: {e2e}",,site/modules/WireConsole/ProcessWireConsole.module.php,c6adec98eeb21840a5459e46ce42d094
 "Security & Audit","Security & Audit",,site/modules/WireConsole/ProcessWireConsole.module.php,08bc59dc07b53b37defdab9bf093abdf
+Active,Active,,site/modules/WireConsole/ProcessWireConsole.module.php,4d3d769b812b6faa6b76e1a8abaece2d
 "RBAC + Rate Limit","RBAC + Rate Limit",,site/modules/WireConsole/ProcessWireConsole.module.php,241e962a406b095c9deb303dc1f72d1a
 "Runtime Stack Versions","Runtime Stack Versions",,site/modules/WireConsole/ProcessWireConsole.module.php,229bf8b29294ed73b6edfe4f49f3373e
 "Active environment version matrix","Active environment version matrix",,site/modules/WireConsole/ProcessWireConsole.module.php,1dd4a68c7120663f1ded0a0529e6c40a
@@ -402,6 +403,9 @@ Unit,Unit,,site/modules/WireConsole/ProcessWireConsole.module.php,19c562a36aeb45
 "(no output)","(no output)",,site/modules/WireConsole/ProcessWireConsole.module.php,a42887abf6805b3e0d307e111a6abf8e
 "Discovered Test & E2E Files ({count})","Discovered Test & E2E Files ({count})",,site/modules/WireConsole/ProcessWireConsole.module.php,5227d830d9a344648c08f027ea56eb33
 "All *Test.php and *.spec.ts files across project, site, and active modules","All *Test.php and *.spec.ts files across project, site, and active modules",,site/modules/WireConsole/ProcessWireConsole.module.php,adb37859161d44d7f3dc901f1a2e002e
+"Filter by test name, suite, or path...","Filter by test name, suite, or path...",,site/modules/WireConsole/ProcessWireConsole.module.php,8a972c275a4958833354e3bd7a9c117e
+"All ({count})","All ({count})",,site/modules/WireConsole/ProcessWireConsole.module.php,169077cb1a7c210e7fed2b432a4c589e
+"No test files match your current filter.","No test files match your current filter.",,site/modules/WireConsole/ProcessWireConsole.module.php,a8cb749360e0fb6e052949b874d6a369
 "Test Name","Test Name",,site/modules/WireConsole/ProcessWireConsole.module.php,9c356468df3cc00c20f9b91bef618e67
 Runner,Runner,,site/modules/WireConsole/ProcessWireConsole.module.php,db345a3ee8f610a90768e0d381ac2443
 Pest,Pest,,site/modules/WireConsole/ProcessWireConsole.module.php,8f2aee794286772a06ad3133d0a64c72
@@ -465,6 +469,8 @@ Inputfield,Inputfield,,site/modules/WireConsole/ProcessWireConsole.module.php,1f
 "e.g. ProcessCustomDashboard","e.g. ProcessCustomDashboard",,site/modules/WireConsole/ProcessWireConsole.module.php,5607d8edf7d8e1942f52ac470722d01c
 "Create {type} module at site/modules/{name}/{name}.module.php.","Create {type} module at site/modules/{name}/{name}.module.php.",,site/modules/WireConsole/ProcessWireConsole.module.php,5cc80793f4c078f83a1d5f2f24bafb95
 "MCP JSON-RPC Response ({tool})","MCP JSON-RPC Response ({tool})",,site/modules/WireConsole/ProcessWireConsole.module.php,718dc463cdbf14b5a4851cdff9baf967
+"Filter skills...","Filter skills...",,site/modules/WireConsole/ProcessWireConsole.module.php,eed09d59ad96c898c9a5e400b7ab1ffa
+"Filter MCP tools...","Filter MCP tools...",,site/modules/WireConsole/ProcessWireConsole.module.php,28f5e58172f22cbd6f4ad6701a00277f
 "Installed Skills ({count})","Installed Skills ({count})",,site/modules/WireConsole/ProcessWireConsole.module.php,afc1fac5b17c95d8422d7fd8704a9af8
 "Select any skill to inspect its SKILL.md playbook","Select any skill to inspect its SKILL.md playbook",,site/modules/WireConsole/ProcessWireConsole.module.php,c94444981d58c9aebd23f0ab4326d127
 "MCP Tool Catalog ({count})","MCP Tool Catalog ({count})",,site/modules/WireConsole/ProcessWireConsole.module.php,b5da226d4a38bce1eebb70ddbeffd52d
